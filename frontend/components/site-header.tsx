@@ -1,6 +1,7 @@
 import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { LanguageSwitch } from "@/lib/language-switch";
+import { ThemeSelect } from "./theme";
 import type { Dictionary } from "@/lib/dictionary";
 import { LogoMark } from "./logo-mark";
 
@@ -33,7 +34,7 @@ export function SiteHeader({
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
         <Link
           href={localPath(dict.locale, "/")}
-          className="flex items-center gap-2.5"
+          className="brand-link flex items-center gap-2.5"
           aria-label={dict.brand.homeAria}
         >
           <span className="text-lg font-bold tracking-tight text-ink">
@@ -45,7 +46,7 @@ export function SiteHeader({
         {/* Desktop nav with dropdown groups */}
         <nav
           aria-label={dict.header.primaryAria}
-          className="hidden items-center gap-9 lg:flex"
+          className="hidden items-center gap-5 xl:gap-9 lg:flex"
         >
           {dict.header.nav.map((group) => (
             <details name="primary" key={group.label} className="group relative">
@@ -76,8 +77,9 @@ export function SiteHeader({
           ))}
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-4 lg:flex">
           <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
+          <ThemeSelect locale={dict.locale} />
         </div>
 
         {/* Mobile nav */}
@@ -90,7 +92,7 @@ export function SiteHeader({
           </summary>
           <nav
             aria-label={dict.header.mobileAria}
-            className="absolute inset-x-0 top-full z-20 border-b border-border bg-paper"
+            className="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-72px)] overflow-y-auto border-b border-border bg-paper"
           >
             {dict.header.nav.map((group) => (
               <div key={group.label} className="border-t border-border">
@@ -109,8 +111,9 @@ export function SiteHeader({
                 <div className="pb-3" />
               </div>
             ))}
-            <div className="border-t border-border px-6 py-4">
+            <div className="flex flex-wrap items-center gap-4 border-t border-border px-6 py-4">
               <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
+              <ThemeSelect locale={dict.locale} />
             </div>
           </nav>
         </details>

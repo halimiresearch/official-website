@@ -12,6 +12,9 @@ const idNav: NavGroup[] = [
     label: "Riset",
     children: [
       {
+        label: "Sumber terbuka", href: "/open-source", description: "Repositori dan lisensi.",
+      },
+      {
         label: "Catatan Riset",
         href: "/notes",
         description: "Tulisan dari apa yang kami baca, uji, dan bangun.",
@@ -51,6 +54,12 @@ const idNav: NavGroup[] = [
   {
     label: "Tentang HalimiResearch",
     children: [
+      {
+        label: "Tim", href: "/people", description: "Orang di balik proyek kami.",
+      },
+      {
+        label: "Kabar", href: "/news", description: "Publikasi dan perkembangan proyek.",
+      },
       {
         label: "Info Perusahaan",
         href: "/about",
@@ -167,7 +176,7 @@ const en = {
     index: "Notes",
     title: "Research notes",
     intro:
-      "Short write-ups from what we are reading, testing, and building. Published as we learn, not after we polish.",
+      "Test reports and engineering notes from our work on software, infrastructure and AI.",
     empty: "No notes published yet.",
     backToAll: "All research notes",
     eyebrow: "Research Note",
@@ -350,7 +359,7 @@ const id: Dictionary = {
     index: "Catatan",
     title: "Catatan riset",
     intro:
-      "Tulisan singkat dari apa yang kami baca, uji, dan bangun. Diterbitkan saat kami belajar, bukan setelah dipoles.",
+      "Laporan pengujian dan catatan teknis dari proyek perangkat lunak, infrastruktur, dan AI kami.",
     empty: "Belum ada catatan yang diterbitkan.",
     backToAll: "Semua catatan riset",
     eyebrow: "Catatan Riset",

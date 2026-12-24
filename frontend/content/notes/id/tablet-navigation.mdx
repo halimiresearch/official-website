@@ -1,4 +1,5 @@
 ---
+kind: report
 title: "Mengapa navigasi kami perlu 838 piksel di layar 768 piksel"
 date: "2026-12-24"
 description: "Pengujian dua bahasa di layar tablet menunjukkan kapan menu desktop mulai melampaui layar. Berikut cara mengulangi pengukurannya."
@@ -33,3 +34,7 @@ document.documentElement.scrollWidth - window.innerWidth
 Hasil positif berarti dokumen melampaui layar. Uji regresi kami memeriksa seluruh halaman di peta situs pada lebar 360, 768, 820, 1024, dan 1440 piksel. Saat server produksi lokal berjalan, jalankan `bun run test:e2e` dari direktori frontend.
 
 Pengukuran ini tidak mendeteksi teks yang terpotong di dalam kotak dengan lebar tetap. Karena itu kami juga membuka menu ringkas dan mengikuti tautannya. Hasil ini berlaku untuk Chromium pada satu mesin. Jenis huruf pengganti dan tingkat pembesaran bisa mengubah lebar teks.
+
+## Referensi
+
+[MDN, Element.scrollWidth](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth)

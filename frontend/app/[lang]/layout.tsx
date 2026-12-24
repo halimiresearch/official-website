@@ -1,3 +1,4 @@
+import { ThemeInit } from "@/components/theme-init";
 import type { Metadata, Viewport } from "next";
 import { jakarta } from "@/lib/font";
 import "../globals.css";
@@ -5,7 +6,6 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { OrganizationJsonLd } from "@/components/json-ld";
 import { HeaderDropdownDismiss } from "@/components/header-dropdown-dismiss";
-import { ScrollProgress } from "@/components/scroll-progress";
 import { routeDictionary } from "@/lib/dictionary";
 import { LOCALES } from "@/lib/i18n";
 import { SITE_URL, site } from "@/content/site";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  colorScheme: "light dark",
 };
 
 export const dynamicParams = false;
@@ -36,7 +36,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { locale } = dict;
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${jakarta.variable} h-full`}>
+    <html suppressHydrationWarning lang={locale} data-scroll-behavior="smooth" className={`${jakarta.variable} h-full`}>
+      <head><ThemeInit /></head>
       <body className="flex min-h-full flex-col bg-paper font-sans text-ink antialiased">
         <a
           href="#main-content"
@@ -46,7 +47,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <OrganizationJsonLd />
         <HeaderDropdownDismiss />
-        <ScrollProgress />
         <SiteHeader dict={dict} />
         <main id="main-content" className="flex flex-1 flex-col">{children}</main>
         <SiteFooter dict={dict} />

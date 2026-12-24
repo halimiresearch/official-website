@@ -13,7 +13,7 @@ export function pageMetadata(
   const social = {
     title,
     description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.brand.name }],
+    images: [{ url: published ? `${canonical}/cover` : "/opengraph-image", width: 1200, height: 630, alt: published ? title : site.brand.name }],
   };
   return {
     title,

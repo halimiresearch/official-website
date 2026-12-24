@@ -14,6 +14,9 @@ export const site = {
       label: "Research",
       children: [
         {
+          label: "Open source", href: "/open-source", description: "Repositories and licenses.",
+        },
+        {
           label: "Research Notes",
           href: "/notes",
           description: "Write-ups from what we are reading, testing, and building.",
@@ -53,6 +56,12 @@ export const site = {
     {
       label: "About HalimiResearch",
       children: [
+        {
+          label: "People", href: "/people", description: "Who works on our projects.",
+        },
+        {
+          label: "News", href: "/news", description: "Publications and project updates.",
+        },
         {
           label: "Corporate Info",
           href: "/about",

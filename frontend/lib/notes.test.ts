@@ -62,3 +62,18 @@ test("invalid calendar dates, slugs and blank titles fail validation", () => {
   expect(() => parseNote("test", raw.replace("2024", "2025"))).toThrow();
   expect(() => parseNote("test", raw.replace("Test", '""'))).toThrow();
 });
+
+test("article navigation ignores fenced headings and rejects duplicate anchors", () => {
+  const meta = '---\ntitle: Test\ndate: "2026-01-05"\ndescription: Intro\ntags: []\n---\n';
+  const article = parseNote("article", meta + "## First\n```\n## Code\n```\n## Last");
+  expect(article.headings).toEqual(["First", "Last"]);
+  expect(article.minutes).toBe(1);
+  expect(article.kind).toBe("note");
+  expect(() => parseNote("article", meta + "## Test\n## Test")).toThrow();
+});
+
+test("report translations carry matching publication types", () => {
+  for (const note of getAllNotes()) {
+    expect(getNote(note.slug, "id")?.kind).toBe(note.kind);
+  }
+});

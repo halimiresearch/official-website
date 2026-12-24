@@ -32,7 +32,7 @@ export default async function NotePage({ params }: Props) {
     : await import(`@/content/notes/${note.slug}.mdx`);
 
   return (
-    <NoteArticle note={note} dict={dict} locale={dict.locale}>
+    <NoteArticle note={note} dict={dict}>
       <Content />
     </NoteArticle>
   );

@@ -1,3 +1,4 @@
+import { NotesFilter } from "./notes-filter";
 import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
@@ -26,13 +27,18 @@ export function NotesIndexPage({
             title={copy.title}
             intro={copy.intro}
           />
+          <div className="mt-4 flex gap-6 text-sm font-semibold underline-offset-4">
+            <Link className="py-2 underline hover:text-accent" href={localPath(locale, "/about#focus")}>{dict.about.focusIndex}</Link>
+            <Link className="py-2 underline hover:text-accent" href={localPath(locale, "/open-source")}>{locale === "id" ? "Sumber terbuka" : "Open source"}</Link>
+          </div>
         </Reveal>
         {notes.length > 0 ? (
           <Reveal delay={120}>
-            <ul className="mt-12 max-w-3xl divide-y divide-border border-y border-border">
+            <NotesFilter id={locale === "id"} entries={notes.map(({ slug, title, description, date, tags, kind }) => ({ slug, title, description, date, tags, kind }))}>
               {notes.map((note) => (
                 <li key={note.slug}>
                   <Link href={localPath(dict.locale, `/notes/${note.slug}`)} className="group block py-7">
+                    <p className="mb-2 text-sm text-muted">{note.kind === "report" ? (locale === "id" ? "Publikasi" : "Publication") : (locale === "id" ? "Catatan teknis" : "Engineering note")} · {note.minutes} {locale === "id" ? "menit" : "min read"}</p>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
                       <h2 className="text-lg font-bold text-ink transition-colors group-hover:text-accent">
                         {note.title}
@@ -58,7 +64,7 @@ export function NotesIndexPage({
                   </Link>
                 </li>
               ))}
-            </ul>
+            </NotesFilter>
           </Reveal>
         ) : (
           <p className="mt-12 text-muted">{copy.empty}</p>

@@ -15,8 +15,10 @@ export function ScrollProgress() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(scrollable > 0 ? window.scrollY / scrollable : 0);
+      const article = document.getElementById("article-body");
+      if (!article) return;
+      const scrollable = article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      setProgress(scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -35,7 +37,7 @@ export function ScrollProgress() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-30 h-0.5 bg-transparent"
+      className="fixed inset-x-0 top-0 z-30 print:hidden h-0.5 bg-transparent"
     >
       <div
         className="h-full bg-accent"

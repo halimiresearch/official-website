@@ -49,7 +49,6 @@ export const halimiSOC = {
         heading: "How a log becomes an incident",
         body: [
           "A Go agent reads logs from sources such as nginx and sudo. The server converts each record into a common event format and validates it. Detection rules produce alerts. Correlation groups related alerts into an incident that an analyst can inspect in the web dashboard.",
-          "The project roadmap lists event collection, correlation, the dashboard and rule editing as implemented. AI explanations and additional notification integrations remain planned. Detection and severity decisions stay with the rules.",
         ],
       },
     ],
@@ -98,7 +97,6 @@ export const halimiSOC = {
         heading: "Dari log hingga insiden",
         body: [
           "Agen yang ditulis dalam Go membaca log dari sumber seperti nginx dan sudo. Server mengubah setiap entri ke format yang sama dan memvalidasinya. Aturan deteksi menghasilkan peringatan. Sistem kemudian mengelompokkan peringatan terkait menjadi satu insiden yang bisa diperiksa analis di dasbor web.",
-          "Menurut catatan pengembangan proyek, pengumpulan data, korelasi, dasbor, dan penyuntingan aturan sudah tersedia. Penjelasan insiden dengan AI dan integrasi notifikasi tambahan masih direncanakan. Aturan tetap menentukan deteksi dan tingkat keparahan.",
         ],
       },
     ],

@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/", destination: "/en" },
-      { source: "/:section(about|careers|contact|notes|products)/:rest*", destination: "/en/:section/:rest*" },
+      { source: "/:section(about|careers|contact|notes|products|people|open-source|news|timeline|brand|security|privacy)/:rest*", destination: "/en/:section/:rest*" },
     ];
   },
   reactCompiler: true,

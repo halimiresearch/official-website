@@ -1,4 +1,5 @@
 ---
+kind: report
 title: "Why a 768 px screen needed 838 px for our navigation"
 date: "2026-12-24"
 description: "A tablet layout test across two languages showed exactly when the desktop header stopped fitting. Here is how to repeat the measurement."
@@ -33,3 +34,7 @@ document.documentElement.scrollWidth - window.innerWidth
 A positive result means the document extends beyond the viewport. Our regression test runs the same width check across the sitemap at 360, 768, 820, 1024 and 1440 px. Run `bun run test:e2e` from the frontend directory with the production server running.
 
 This check cannot detect clipped text inside a fixed-width box. We also opened the compact menu and followed a link. These measurements describe Chromium on one machine. Font substitution and zoom can change how much space a label needs.
+
+## References
+
+[MDN, Element.scrollWidth](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth)

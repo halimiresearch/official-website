@@ -1,3 +1,5 @@
+import { ProductConsole, RulesPreview } from "./product-console";
+import { halimiSOC } from "@/content/products";
 import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +20,7 @@ export function ProductDetailPage({
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-8 lg:grid-cols-[2fr_3fr] lg:py-20">
           <Reveal>
             <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">
               {d.caseStudy}
@@ -57,8 +59,10 @@ export function ProductDetailPage({
               </div>
             </dl>
           </Reveal>
+          {slug === halimiSOC.slug && <RulesPreview locale={dict.locale} />}
         </div>
       </section>
+      {slug === halimiSOC.slug && <ProductConsole locale={dict.locale} />}
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-24">

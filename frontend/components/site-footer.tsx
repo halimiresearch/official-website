@@ -1,3 +1,4 @@
+import { companyPages } from "@/content/company";
 import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionary";
@@ -5,6 +6,7 @@ import { site } from "@/content/site";
 import { LogoMark } from "./logo-mark";
 
 export function SiteFooter({ dict }: { dict: Dictionary }) {
+  const pages = companyPages(dict.locale);
 
   return (
     <footer className="border-t border-border bg-surface">
@@ -84,6 +86,9 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
                 {dict.footer.contact}
               </Link>
             </li>
+            {(["people", "news", "timeline"] as const).map(slug => (
+              <li key={slug}><Link className="py-1 text-sm text-muted hover:text-ink" href={localPath(dict.locale, "/" + slug)}>{pages[slug].title}</Link></li>
+            ))}
             {site.contact.socials.map((s) => (
               <li key={s.url}>
                 <a
@@ -105,7 +110,11 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
           <p>
             © {new Date().getFullYear()} {dict.footer.rights}
           </p>
-          <p>{dict.footer.tagline}</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-3 py-2">
+            {(["open-source", "brand", "security", "privacy"] as const).map(slug => (
+              <Link key={slug} className="py-1 hover:text-ink hover:underline" href={localPath(dict.locale, "/" + slug)}>{pages[slug].title}</Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

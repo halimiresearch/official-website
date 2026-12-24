@@ -1,8 +1,11 @@
+import { CodeBlock } from "@/components/code-block";
+import { headingId } from "@/lib/heading";
 import type { MDXComponents } from "mdx/types";
 
 const components: MDXComponents = {
   h2: (props) => (
     <h2
+      id={headingId(String(props.children))}
       className="mt-12 text-2xl font-bold tracking-tight text-ink"
       {...props}
     />
@@ -40,13 +43,7 @@ const components: MDXComponents = {
       {...props}
     />
   ),
-  pre: (props) => (
-    <pre
-      tabIndex={0}
-      className="mt-8 overflow-x-auto border border-border bg-surface p-5 font-mono text-sm leading-7 text-ink"
-      {...props}
-    />
-  ),
+  pre: CodeBlock,
   hr: () => <hr className="mt-12 border-border" />,
 };
 

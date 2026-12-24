@@ -1,3 +1,4 @@
+import { headingId } from "./heading";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -15,13 +16,17 @@ export type NoteMeta = {
   date: string;
   description: string;
   tags: string[];
+  kind: "report" | "note";
+  minutes: number;
+  headings: string[];
 };
 
 export function parseNote(slug: string, raw: string): NoteMeta {
   const { data, content } = matter(raw);
-  const { title, date, description, tags } = data;
+  const { title, date, description, tags, kind = "note" } = data;
   if (
     !SLUG_PATTERN.test(slug) || !content.trim() ||
+    (kind !== "report" && kind !== "note") ||
     typeof title !== "string" || !title.trim() ||
     typeof description !== "string" || !description.trim() ||
     typeof date !== "string" || !DATE_PATTERN.test(date) ||
@@ -31,7 +36,13 @@ export function parseNote(slug: string, raw: string): NoteMeta {
   ) {
     throw new Error(`Invalid note slug or frontmatter: ${slug}`);
   }
-  return { slug, title, date, description, tags };
+  const prose = content.replace(/```[\s\S]*?```/g, "");
+  const headings = Array.from(prose.matchAll(/^## (.+)$/gm), match => match[1].trim());
+  if (new Set(headings.map(headingId)).size !== headings.length) {
+    throw new Error(`Duplicate section heading in ${slug}`);
+  }
+  const minutes = Math.max(1, Math.ceil(prose.trim().split(/\s+/).length / 200));
+  return { slug, title, date, description, tags, kind, minutes, headings };
 }
 
 // Invalid dates fall back to the raw string so a bad frontmatter date

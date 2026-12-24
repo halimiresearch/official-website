@@ -1,3 +1,4 @@
+import { ThemeInit } from "@/components/theme-init";
 import "./globals.css";
 import { NotFoundContent } from "@/components/not-found-content";
 import { site } from "@/content/site";
@@ -11,7 +12,8 @@ export const metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={jakarta.variable}>
+    <html suppressHydrationWarning lang="en" data-scroll-behavior="smooth" className={jakarta.variable}>
+      <head><ThemeInit /></head>
       <body className="font-sans">
         <NotFoundContent
           wordmark={site.brand.wordmark}

@@ -31,6 +31,10 @@ Di terminal kedua, jalankan `bun run test:e2e` dari direktori yang sama. Untuk p
 
 ## Konten dan bahasa
 
+- Halaman tim, sumber terbuka, kabar, linimasa, identitas visual, keamanan, dan privasi memakai data dua bahasa di `content/company.ts`. Perbarui kontak keamanan juga di `public/.well-known/security.txt`.
+- Pencarian dan filter berjalan di peramban. Tema mengikuti sistem sampai pengunjung memilih tema lain. Pengaturan tersimpan di `hr-theme`.
+- Gunakan subjudul `##` berupa teks biasa yang unik untuk daftar isi. Catatan teknis tidak memerlukan kolom jenis. Untuk laporan, tambahkan `kind: report` di kedua bahasa dan simpan PDF di `public/reports/<slug>-en.pdf` dan `public/reports/<slug>-id.pdf`. Cetak ulang dari halaman artikel dengan gaya cetak A4 saat isi berubah. Pastikan tautan PDF memakai domain publik. Gambar pratinjau tiap artikel dibuat otomatis saat build.
+
 - Halaman berada di `app/[lang]`. URL publik Inggris tidak memakai awalan. Next.js memetakan rute Inggris ke `/en` secara internal. Gunakan `localPath` untuk tautan Indonesia. Untuk halaman baru, perbarui rewrite di `next.config.ts`, metadata, sitemap dan navigasi yang terkait.
 - Identitas, tautan, dan domain kanonis ada di `content/site.ts`. Teks antarmuka dan terjemahan ada di `lib/dictionary.ts`. Pastikan bukti publik mendukung nama, atribusi dan status produk.
 - Tambahkan produk di `content/products.ts`, daftarkan di `products`, dan gunakan slug unik. Lengkapi bagian en dan id, URL repositori, jalur dokumentasi, dan slug artikel terkait. Verifikasi tautan luar sebelum rilis.

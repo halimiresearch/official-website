@@ -1,65 +1,85 @@
-import { JsonLd } from "./json-ld";
-import { site, SITE_URL } from "@/content/site";
-import { localPath } from "@/lib/i18n";
 import Link from "next/link";
-import type { Dictionary } from "@/lib/dictionary";
-import type { Locale } from "@/lib/i18n";
-import { formatNoteDate, type NoteMeta } from "@/lib/notes";
 import type { ReactNode } from "react";
+import { site, SITE_URL } from "@/content/site";
+import type { Dictionary } from "@/lib/dictionary";
+import { headingId } from "@/lib/heading";
+import { localPath } from "@/lib/i18n";
+import { formatNoteDate, getAllNotes, type NoteMeta } from "@/lib/notes";
+import { CopyButton } from "./copy-button";
+import { JsonLd } from "./json-ld";
+import { ScrollProgress } from "./scroll-progress";
+import { Tide } from "./tide";
 
-export function NoteArticle({
-  note,
-  dict,
-  locale,
-  children,
-}: {
+export function NoteArticle({ note, dict, children }: {
   note: NoteMeta;
   dict: Dictionary;
-  locale: Locale;
   children: ReactNode;
 }) {
+  const { locale } = dict;
+  const id = locale === "id";
+  const url = SITE_URL + localPath(locale, `/notes/${note.slug}`);
+  const author = { "@type": "Organization", name: site.brand.name, url: SITE_URL };
+  const related = getAllNotes(locale)
+    .filter(other => other.slug !== note.slug)
+    .sort((a, b) => Number(b.tags.some(t => note.tags.includes(t))) - Number(a.tags.some(t => note.tags.includes(t))))
+    .slice(0, 2);
+  const citation = `@misc{halimi-${locale}-${note.slug},
+  author = {{Halimi Research}},
+  title = {{${note.title.replace(/[&%$#_{}]/g, "\\$&")}}},
+  year = {${note.date.slice(0, 4)}},
+  url = {${url}}
+}`;
 
   return (
-    <article className="border-b border-border">
+    <article className="publication mx-auto w-full max-w-6xl px-5 py-16 sm:px-10 lg:py-24">
+      <ScrollProgress />
       <JsonLd data={{
-        "@context": "https://schema.org",
-        "@type": "Article",
-        headline: note.title,
-        description: note.description,
-        datePublished: note.date,
-        inLanguage: locale,
-        author: { "@type": "Organization", name: site.brand.name, url: SITE_URL },
-        mainEntityOfPage: SITE_URL + localPath(locale, `/notes/${note.slug}`),
-        publisher: { "@type": "Organization", name: site.brand.name, url: SITE_URL },
+        "@context": "https://schema.org", "@type": "Article",
+        headline: note.title, description: note.description, datePublished: note.date,
+        inLanguage: locale, author, publisher: author, mainEntityOfPage: url,
       }} />
-      <div className="mx-auto max-w-3xl px-4 py-20 sm:px-8 sm:py-28">
-        <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">
-          {dict.notes.eyebrow}
-        </p>
-        <span aria-hidden="true" className="mt-2 block h-px w-10 bg-accent" />
-        <h1 className="mt-5 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">
-          {note.title}
-        </h1>
-        <p className="mt-4 text-sm text-faint">
-          {site.brand.name} · <time dateTime={note.date}>
-            {formatNoteDate(note.date, locale)}
-          </time>
-          {note.tags.length > 0 ? (
-            <span className="ml-3 font-bold tracking-[0.18em] uppercase">
-              {note.tags.join(" / ")}
-            </span>
-          ) : null}
-        </p>
-
-        <div className="mt-10">{children}</div>
-
-        <div className="mt-16 border-t border-border pt-8">
-          <Link
-            href={localPath(dict.locale, "/notes")}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
-          >
-            {dict.notes.backToAll}
-          </Link>
+      <div className="flex items-center justify-between gap-6 border-b border-border pb-9">
+        <div>
+          <p className="text-sm font-bold text-accent">
+            {note.kind === "report" ? (id ? "Laporan pengujian" : "Test report") : dict.notes.eyebrow}
+          </p>
+          <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-bold tracking-tight sm:text-5xl">{note.title}</h1>
+          <p className="mt-6 text-sm leading-7 text-muted">
+            <Link className="underline underline-offset-4 hover:text-accent" href={localPath(locale, "/people")}>{site.brand.name}</Link>
+            {" · "}<time dateTime={note.date}>{formatNoteDate(note.date, locale)}</time>
+            {" · "}{note.minutes} {id ? "menit baca" : "min read"}
+          </p>
+        </div>
+        <Tide name={note.slug} />
+      </div>
+      <div className="grid gap-10 pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
+        <aside className="self-start lg:sticky lg:top-10 print:hidden">
+          {note.headings.length > 0 && (
+            <nav aria-label={id ? "Daftar isi" : "Contents"}>
+              <h2 className="mb-4 font-bold">{id ? "Daftar isi" : "Contents"}</h2>
+              {note.headings.map(title => (
+                <a className="block border-l border-border py-2 pl-4 text-sm text-muted hover:border-accent hover:text-accent" key={title} href={`#${headingId(title)}`}>{title}</a>
+              ))}
+            </nav>
+          )}
+          {note.kind === "report" && (
+            <a className="mt-6 inline-block py-2 text-sm font-bold underline underline-offset-4 hover:text-accent" href={`/reports/${note.slug}-${locale}.pdf`} download>
+              {id ? "Unduh PDF" : "Download PDF"}
+            </a>
+          )}
+        </aside>
+        <div className="min-w-0 max-w-[68ch]">
+          <div id="article-body" className="text-lg [&>:first-child]:mt-0">{children}</div>
+          <details className="mt-10 border-y border-border py-5 print:hidden">
+            <summary className="font-semibold hover:text-accent">{id ? "Kutip tulisan ini" : "Cite this article"} (BibTeX)</summary>
+            <pre className="my-4 whitespace-pre-wrap wrap-anywhere bg-surface p-4 text-sm">{citation}</pre>
+            <CopyButton text={citation} label={id ? "Salin BibTeX" : "Copy BibTeX"} id={id} />
+          </details>
+          <div className="mt-10 print:hidden">
+            <h2 className="font-bold">{id ? "Bacaan berikutnya" : "Further reading"}</h2>
+            {related.map(n => <Link className="block py-3 font-semibold text-muted hover:text-accent" key={n.slug} href={localPath(locale, `/notes/${n.slug}`)}>{n.title}</Link>)}
+            <Link className="mt-5 inline-block font-semibold underline underline-offset-4 hover:text-accent" href={localPath(locale, "/notes")}>{dict.notes.backToAll}</Link>
+          </div>
         </div>
       </div>
     </article>

@@ -1,3 +1,4 @@
+import { CopyButton } from "./copy-button";
 import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
 import type { Dictionary } from "@/lib/dictionary";
@@ -28,13 +29,14 @@ export function ContactPage({ dict }: { dict: Dictionary }) {
               ))}
             </ul>
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={`mailto:${dict.contact.email}`}
                 className="inline-flex min-h-12 items-center justify-center bg-ink px-7 text-sm font-semibold text-paper transition-colors hover:bg-accent"
               >
                 {dict.contact.email}
               </a>
+              <CopyButton text={dict.contact.email} label={dict.locale === "id" ? "Salin email" : "Copy email"} id={dict.locale === "id"} />
               {site.contact.socials.map((s) => (
                 <a
                   key={s.url}

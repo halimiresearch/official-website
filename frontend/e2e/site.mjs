@@ -26,6 +26,15 @@ try {
     const lang = path.startsWith("/id") ? "id" : "en";
     assert.equal(await page.locator("html").getAttribute("lang"), lang, path);
     assert.equal(await page.locator("h1").count(), 1, path);
+    if (path.endsWith("/products/halimisoc")) {
+      const previews = page.locator('main img[src^="/halimisoc/"]');
+      assert.equal(await previews.count(), 2);
+      for (const preview of await previews.all()) {
+        await preview.scrollIntoViewIfNeeded();
+        await preview.evaluate(img => img.decode());
+        assert.equal(await preview.evaluate(img => img.naturalWidth), 1440);
+      }
+    }
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     assert.equal(new URL(canonical).pathname, path);
     assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), canonical);
@@ -34,11 +43,22 @@ try {
       assert(paths.includes(new URL(alt).pathname), alt);
     }
     if (path.includes("/notes/")) {
+      const cover = await page.locator('meta[property="og:image"]').getAttribute("content");
+      assert.equal(cover, canonical + "/cover");
+      const png = await page.request.get(new URL(cover).pathname);
+      assert.equal(png.status(), 200, cover);
+      assert.match(png.headers()["content-type"], /image\/png/);
+      assert(await page.locator("article aside nav a").evaluateAll(links =>
+        links.length > 0 && links.every(link => document.getElementById(decodeURIComponent(link.hash.slice(1))))), path);
       const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
       assert(schemas.map(raw => JSON.parse(raw)).some(data =>
         data["@type"] === "Article" && data.mainEntityOfPage === canonical));
     }
     for (const href of await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => link.pathname))) {
+      if (href.endsWith(".svg") || href.endsWith(".png") || href.endsWith(".pdf") || href.endsWith(".txt")) {
+        assert.equal((await page.request.get(href)).status(), 200, href);
+        continue;
+      }
       assert(paths.includes(href), `${path} -> ${href}`);
     }
     await page.evaluate(() => document.fonts.ready);
@@ -67,6 +87,47 @@ try {
   await page.locator('header details[open] a[href="/id/notes"]').click();
   await page.waitForURL("**/id/notes");
   assert.equal(await page.locator("header details[open]").count(), 0);
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto("/notes");
+  await page.locator('header a[aria-current="page"]').first().waitFor({ state: "attached" });
+  const theme = page.locator("header select:visible");
+  await theme.selectOption("dark");
+  await page.reload();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(20, 21, 22)");
+  await theme.selectOption("light");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await theme.selectOption("system");
+  await page.getByRole("searchbox").fill("tablet");
+  const articles = page.locator('main li a[href^="/notes/"]');
+  assert.equal(await articles.count(), 1);
+  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  await page.getByText("No articles match these filters.").waitFor();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  assert.equal(await articles.count(), paths.filter(path => path.startsWith("/notes/")).length);
+  await page.getByLabel("Topic", { exact: true }).selectOption("web");
+  await page.getByLabel("Type", { exact: true }).selectOption("report");
+  await articles.click();
+  await page.waitForURL("**/notes/tablet-navigation");
+  const download = page.waitForEvent("download");
+  await page.getByText("Download PDF").click();
+  assert.equal((await download).suggestedFilename(), "tablet-navigation-en.pdf");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  async function checkCopy(name, expected) {
+    await page.getByRole("button", { name }).click();
+    await page.getByRole("button", { name, exact: true }).waitFor({ state: "hidden" });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+  }
+  await checkCopy("Copy code", await page.locator("#article-body pre").textContent());
+  await page.locator("article summary").click();
+  await checkCopy("Copy BibTeX", await page.locator("article details pre").textContent());
+  await page.locator("article aside nav a").last().click();
+  await page.waitForURL(/#section-/);
+  await page.goto("/brand");
+  const logo = page.waitForEvent("download");
+  await page.getByText("Download SVG").click();
+  assert.equal((await logo).suggestedFilename(), "halimi-research.svg");
+  await page.goto("/contact");
+  await checkCopy("Copy email", (await page.locator('main a[href^="mailto:"]').first().getAttribute("href")).slice(7));
   assert.deepEqual(errors, []);
   const missingPage = await browser.newPage({ baseURL: origin });
   missingPage.setDefaultTimeout(5000);
@@ -91,6 +152,9 @@ try {
   assert.deepEqual(errors, []);
 
   const plain = await browser.newPage({ javaScriptEnabled: false, baseURL: origin });
+  await plain.goto("/notes");
+  assert.equal(await plain.locator("main input:visible, header select:visible").count(), 0);
+  assert(await plain.locator('main a[href^="/notes/"]').count() > 0);
   for (const path of ["/contact", "/id/contact"]) {
     await plain.goto(path);
     assert(await plain.locator('main a[href^="mailto:"]').evaluate(link =>

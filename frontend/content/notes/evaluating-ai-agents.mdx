@@ -2,7 +2,7 @@
 title: "Notes on evaluating AI agents before trusting them"
 date: "2026-01-22"
 description: "AI agents are easy to demo and hard to trust. Some practical notes on how we evaluate agent behavior before putting it anywhere near production."
-tags: ["ai", "evaluation"]
+tags: ["ai", "evaluation", "testing"]
 ---
 
 The gap between a convincing AI agent demo and a trustworthy AI agent is enormous, and most of it lives in the failure modes you did not test.
@@ -21,3 +21,7 @@ Our working rule: an agent earns autonomy gradually. Read-only first, then rever
 - Degradation behavior: when the model is uncertain, does it ask, guess, or fabricate?
 
 None of this is novel. It is the same discipline we apply to any unreliable dependency. The novelty is only in remembering that the model is one.
+
+## References
+
+[NIST, AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)

@@ -101,6 +101,7 @@ export function FishField() {
     let cy = 0;
 
     const onMove = (e: PointerEvent) => {
+      if (!rootRef.current || rootRef.current.getBoundingClientRect().bottom < 0) return;
       tx = e.clientX / window.innerWidth - 0.5;
       ty = e.clientY / window.innerHeight - 0.5;
       if (!raf) raf = requestAnimationFrame(tick);
