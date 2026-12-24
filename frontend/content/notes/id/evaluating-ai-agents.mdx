@@ -1,0 +1,23 @@
+---
+title: "Cara kami mengevaluasi agen AI sebelum memberinya kepercayaan"
+date: "2026-01-22"
+description: "Demo agen AI mudah dibuat. Menentukan kapan agen itu bisa dipercaya jauh lebih sulit. Berikut cara kami menguji perilakunya sebelum dipakai di lingkungan produksi."
+tags: ["ai", "evaluasi"]
+---
+
+Ada jarak yang lebar antara demo agen AI yang meyakinkan dan agen yang bisa kita percaya. Sebagian besar masalah baru terlihat saat kita menguji bagaimana agen itu gagal.
+
+## Demo yang sukses belum cukup sebagai bukti
+
+Dalam satu demo, agen yang berhasil sembilan dari sepuluh kali bisa terlihat sama dengan agen yang selalu berhasil dalam sepuluh percobaan. Perbedaannya baru tampak di log setelah pengujian berulang, terutama saat agen menerima masukan yang sengaja menyesatkan atau sekadar tidak biasa.
+
+Kami memberi otonomi secara bertahap. Agen mulai dengan akses baca, lalu boleh melakukan perubahan yang bisa dibatalkan. Terakhir, agen boleh mengambil tindakan permanen dengan ruang lingkup terbatas. Untuk naik ke tahap berikutnya, agen harus lulus evaluasi.
+
+## Apa yang kami ukur
+
+- Tingkat keberhasilan tugas pada kumpulan skenario tetap yang kami simpan dalam kontrol versi.
+- Respons terhadap instruksi yang salah format, saling bertentangan, atau sengaja menyesatkan.
+- Disiplin penggunaan alat. Apakah agen hanya memanggil alat yang diperlukan dan punya alasan yang jelas untuk setiap parameter?
+- Perilaku saat ragu. Apakah agen meminta penjelasan, melewati tugas, atau mengarang jawaban?
+
+Prinsip ini sudah lama kami terapkan pada komponen lain yang bisa gagal. Tantangannya adalah mengingat bahwa agen AI juga termasuk di dalamnya.

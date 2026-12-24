@@ -9,7 +9,7 @@ export function ContactPage({ dict }: { dict: Dictionary }) {
     <section className="border-b border-border">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <SectionHeading index={dict.contact.index} title={dict.contact.title} />
+          <SectionHeading as="h1" index={dict.contact.index} title={dict.contact.title} />
         </Reveal>
         <div className="mt-10 grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
           <Reveal delay={120}>

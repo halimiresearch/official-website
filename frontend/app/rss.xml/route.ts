@@ -1,6 +1,8 @@
 import { SITE_URL, site } from "@/content/site";
 import { getAllNotes } from "@/lib/notes";
 
+export const dynamic = "force-static";
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

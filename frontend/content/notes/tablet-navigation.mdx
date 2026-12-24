@@ -1,0 +1,35 @@
+---
+title: "Why a 768 px screen needed 838 px for our navigation"
+date: "2026-12-24"
+description: "A tablet layout test across two languages showed exactly when the desktop header stopped fitting. Here is how to repeat the measurement."
+tags: ["web", "testing"]
+---
+
+At 768 CSS pixels, the right edge of our English language selector sat 70 pixels beyond the viewport. Switching to Indonesian cut the excess to 16 pixels. Neither layout fit.
+
+## What we measured
+
+We opened the home page in headless Chromium at a height of 900 CSS pixels. After the fonts loaded, we compared the document width with the viewport width. We also checked the right edge of each direct child of the header row to identify the element that extended furthest.
+
+- At 768 px, the English document measured 838 px and the Indonesian document measured 784 px.
+- At 820 px, the English document still measured 838 px. The Indonesian document fit.
+- At 1024 px, both versions fit.
+
+The desktop navigation appeared at 768 px. At that width, the wordmark, navigation labels and language selector competed for the same row. Making the text shorter in one language would have left the other layout broken.
+
+## What changed
+
+We kept the compact menu below 1024 px. At 768 px, both versions now measure 768 px. The language selector is inside the compact menu.
+
+## Repeat the check
+
+Open [the home page](/) and then [the Indonesian version](/id). Set the viewport to 768 by 900 in the browser's responsive view. Run this in the console on each page.
+
+```js
+await document.fonts.ready
+document.documentElement.scrollWidth - window.innerWidth
+```
+
+A positive result means the document extends beyond the viewport. Our regression test runs the same width check across the sitemap at 360, 768, 820, 1024 and 1440 px. Run `bun run test:e2e` from the frontend directory with the production server running.
+
+This check cannot detect clipped text inside a fixed-width box. We also opened the compact menu and followed a link. These measurements describe Chromium on one machine. Font substitution and zoom can change how much space a label needs.

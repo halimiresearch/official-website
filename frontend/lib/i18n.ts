@@ -8,8 +8,12 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 };
 
 export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_COOKIE = "hr-locale";
 
 export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "id";
+}
+
+export function localPath(locale: Locale, path: string) {
+  if (locale === DEFAULT_LOCALE) return path;
+  return path === "/" ? "/id" : `/id${path}`;
 }

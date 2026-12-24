@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
@@ -9,7 +10,7 @@ export function ProductsPage({ dict }: { dict: Dictionary }) {
     <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <SectionHeading
+            <SectionHeading as="h1"
               index={dict.products.index}
               title={dict.products.title}
               intro={dict.products.intro}
@@ -48,7 +49,7 @@ export function ProductsPage({ dict }: { dict: Dictionary }) {
                   </ul>
                   <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6">
                     <Link
-                      href={`/products/${item.slug}`}
+                      href={localPath(dict.locale, `/products/${item.slug}`)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
                     >
                       {dict.products.learnMore}

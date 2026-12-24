@@ -2,35 +2,30 @@
 
 import { useEffect } from "react";
 
-/**
- * Closes any open <details> dropdown in the header when the user clicks
- * outside of it or presses Escape. The dropdowns themselves are plain
- * <details> elements; this only handles dismissal.
- */
 export function HeaderDropdownDismiss() {
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("details")) return;
-      document
-        .querySelectorAll<HTMLDetailsElement>("header details[open]")
-        .forEach((d) => d.removeAttribute("open"));
+    const open = () => document.querySelector<HTMLDetailsElement>("header details[open]");
+    const dismiss = (event: Event) => {
+      const menu = open();
+      if (!menu || !(event.target instanceof Element)) return;
+      if (!menu.contains(event.target) || event.target.closest("a")) {
+        menu.open = false;
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const menu = open();
+      if (!menu) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
     };
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      document
-        .querySelectorAll<HTMLDetailsElement>("header details[open]")
-        .forEach((d) => d.removeAttribute("open"));
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("click", dismiss);
+    document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("click", dismiss);
+      document.removeEventListener("keydown", escape);
     };
   }, []);
-
   return null;
 }

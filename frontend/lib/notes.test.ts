@@ -4,6 +4,7 @@ import {
   getAllNotes,
   getNote,
   getNoteYear,
+  parseNote,
 } from "./notes";
 
 describe("getAllNotes", () => {
@@ -47,4 +48,17 @@ describe("date helpers", () => {
     expect(en).not.toBe(id);
     expect(getNoteYear("2026-01-15")).toBe("2026");
   });
+});
+
+test("translations have matching slugs and publication dates", () => {
+  const keys = ({ slug, date }: { slug: string; date: string }) => [slug, date];
+  expect(getAllNotes("id").map(keys)).toEqual(getAllNotes("en").map(keys));
+});
+
+test("invalid calendar dates, slugs and blank titles fail validation", () => {
+  const raw = '---\ntitle: Test\ndate: "2024-02-29"\ndescription: Example\ntags: [ai]\n---\nBody';
+  expect(parseNote("a-test", raw).title).toBe("Test");
+  expect(() => parseNote("bad slug", raw)).toThrow();
+  expect(() => parseNote("test", raw.replace("2024", "2025"))).toThrow();
+  expect(() => parseNote("test", raw.replace("Test", '""'))).toThrow();
 });

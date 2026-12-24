@@ -1,3 +1,5 @@
+import { site } from "@/content/site";
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { FishField } from "@/components/fish-field";
@@ -34,13 +36,13 @@ export function HomePage({
             style={{ animationDelay: "300ms" }}
           >
             <Link
-              href="/contact"
+              href={localPath(dict.locale, site.home.primaryCta.href)}
               className="inline-flex min-h-12 w-full items-center justify-center bg-ink px-7 text-sm font-semibold text-paper transition-colors hover:bg-accent sm:w-auto"
             >
               {dict.home.primaryCta}
             </Link>
             <Link
-              href="/products"
+              href={localPath(dict.locale, site.home.secondaryCta.href)}
               className="inline-flex min-h-12 w-full items-center justify-center border border-border px-7 text-sm font-semibold text-ink transition-colors hover:border-ink sm:w-auto"
             >
               {dict.home.secondaryCta}
@@ -74,7 +76,7 @@ export function HomePage({
               </blockquote>
             </div>
             <Link
-              href="/about"
+              href={localPath(dict.locale, "/about")}
               className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
             >
               {dict.home.aboutLink}
@@ -127,7 +129,7 @@ export function HomePage({
                   </ul>
                   <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6">
                     <Link
-                      href={`/products/${item.slug}`}
+                      href={localPath(dict.locale, `/products/${item.slug}`)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
                     >
                       {dict.home.learnMore}
@@ -165,7 +167,7 @@ export function HomePage({
               {latest.map((note, i) => (
                 <Reveal key={note.slug} delay={i * 120} className="h-full">
                   <Link
-                    href={`/notes/${note.slug}`}
+                    href={localPath(dict.locale, `/notes/${note.slug}`)}
                     className="group flex h-full flex-col border border-border p-7 transition-all hover:-translate-y-1 hover:border-ink"
                   >
                     <p className="text-xs font-bold tracking-[0.18em] uppercase">
@@ -194,7 +196,7 @@ export function HomePage({
             </div>
             <Reveal delay={200}>
               <Link
-                href="/notes"
+                href={localPath(dict.locale, "/notes")}
                 className="mt-10 inline-flex min-h-12 items-center justify-center bg-ink px-7 text-sm font-semibold text-paper transition-colors hover:bg-accent"
               >
                 {dict.home.readAllNotes}
@@ -204,7 +206,7 @@ export function HomePage({
               <p className="mt-8 text-sm leading-6 text-muted">
                 {dict.contact.title}{" "}
                 <Link
-                  href="/contact"
+                  href={localPath(dict.locale, site.home.primaryCta.href)}
                   className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
                 >
                   {dict.home.primaryCta}

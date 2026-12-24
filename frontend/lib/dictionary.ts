@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
-import type { Locale } from "./i18n";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "./i18n";
 
 type NavChild = { label: string; href: string; description: string };
 type NavGroup = { label: string; children: NavChild[] };
@@ -64,11 +65,18 @@ const idNav: NavGroup[] = [
   },
 ];
 
+function localizedProducts(locale: Locale) {
+  return site.products.items.map(({ en, id, ...product }) => ({
+    ...product,
+    ...(locale === "id" ? id : en),
+  }));
+}
+
 const en = {
   locale: "en" as Locale,
   brand: {
     wordmark: site.brand.wordmark,
-    homeAria: "Halimi Research, home",
+    homeAria: `${site.brand.wordmark}, home`,
     shortDescription: site.brand.shortDescription,
   },
   header: {
@@ -116,6 +124,10 @@ const en = {
     index: "About",
     storyIndex: "Our Story",
     storyTitle: "Why we exist",
+    teamTitle: "Who builds HalimiSOC",
+    team: "Halimi Research is an independent research and engineering studio based in Indonesia. Luthfi Halimi wrote HalimiSOC, our open source project for investigating infrastructure events.",
+    teamSource: "Project credits",
+    studioSource: "Studio profile",
     valuesIndex: "Values",
     valuesTitle: "What we believe",
     focusIndex: "Focus Areas",
@@ -128,7 +140,7 @@ const en = {
     title: site.products.title,
     intro: site.products.intro,
     learnMore: "Learn more",
-    items: site.products.items,
+    items: localizedProducts("en"),
   },
   careers: {
     index: "Careers",
@@ -162,13 +174,15 @@ const en = {
   },
   focus: site.focus,
   notFound: {
-    title: "This page swam away.",
-    body: "The page you are looking for does not exist or has been moved. Let us get you back to familiar waters.",
+    title: "Page not found",
+    body: "Check the address or browse our research notes to find the article you wanted.",
     home: "Back to home",
     notes: "Read research notes",
   },
   productDetail: {
     caseStudy: "Case Study",
+    pipeline: "Read the event pipeline",
+    roadmap: "Check the roadmap",
     followTitle: "Follow the work",
     followBody:
       "Technical details, architecture notes, and progress updates are published in the public repository.",
@@ -176,30 +190,6 @@ const en = {
     statusLabel: "Status",
     fieldLabel: "Field",
     typeLabel: "Type",
-    fieldValue: "Cybersecurity",
-    typeValue: "Research project",
-    sections: [
-      {
-        heading: "The problem",
-        body: [
-          "Security operations tooling is built for organizations with dedicated security teams, data pipeline budgets, and weeks of onboarding time. That assumption excludes most of the organizations that actually need monitoring: small engineering teams, research labs, and early-stage companies running real production workloads with a handful of people.",
-          "These teams face the same threats as large enterprises. They just cannot afford the same tooling, in price or in operational overhead. The result is usually no visibility at all, or a pile of disconnected alerts that nobody reads.",
-        ],
-      },
-      {
-        heading: "The approach",
-        body: [
-          "HalimiSOC starts from a research question, not a feature list: what is the smallest set of capabilities that gives a small team honest visibility into their infrastructure, without requiring a security specialist to operate it?",
-          "Answering that means being deliberate about what to leave out. Every capability is evaluated against two criteria: does it reduce time-to-awareness for a small team, and can it be operated without specialized training?",
-        ],
-      },
-      {
-        heading: "Where we are",
-        body: [
-          "The project is in active development. We are documenting the process, including the dead ends, in the public repository as the work progresses. Technical decisions, architecture notes, and evaluation results are published there rather than kept internal.",
-        ],
-      },
-    ],
   },
 };
 
@@ -210,7 +200,7 @@ const id: Dictionary = {
   locale: "id",
   brand: {
     ...en.brand,
-    homeAria: "Halimi Research, beranda",
+    homeAria: `${site.brand.wordmark}, beranda`,
     shortDescription:
       "Membangun teknologi yang praktis dan tangguh melalui riset dan rekayasa.",
   },
@@ -262,6 +252,10 @@ const id: Dictionary = {
     index: "Tentang",
     storyIndex: "Cerita Kami",
     storyTitle: "Mengapa kami ada",
+    teamTitle: "Siapa yang mengembangkan HalimiSOC?",
+    team: "Halimi Research adalah studio riset dan rekayasa independen di Indonesia. Luthfi Halimi mengembangkan HalimiSOC, proyek sumber terbuka kami untuk menyelidiki kejadian di infrastruktur.",
+    teamSource: "Kredit pengembang",
+    studioSource: "Profil studio",
     valuesIndex: "Nilai",
     valuesTitle: "Apa yang kami yakini",
     focusIndex: "Area Fokus",
@@ -300,31 +294,7 @@ const id: Dictionary = {
     intro:
       "Setiap produk berawal dari pertanyaan riset dan hanya dirilis ketika terbukti bertahan dalam praktik. Tidak ada maket di sini.",
     learnMore: "Selengkapnya",
-    items: site.products.items.map((item) => ({
-      ...item,
-      status: "Dalam Pengembangan",
-      tagline: "Operasi keamanan untuk tim tanpa departemen keamanan.",
-      description:
-        "Proyek operasi keamanan yang menanyakan seperti apa visibilitas infrastruktur yang jujur bagi tim kecil, tanpa harga dan beban operasional alat enterprise.",
-      features: [
-        {
-          title: "Visibilitas yang pas",
-          description:
-            "Kumpulan kemampuan terkecil yang membuat tim kecil tetap sadar akan hal penting di infrastruktur mereka.",
-        },
-        {
-          title: "Bisa dioperasikan tanpa spesialis",
-          description:
-            "Dirancang untuk dijalankan oleh engineer, bukan oleh tim operasi keamanan khusus.",
-        },
-        {
-          title: "Dibangun secara terbuka",
-          description:
-            "Keputusan teknis dan progres didokumentasikan di repositori publik seiring berjalannya pekerjaan.",
-        },
-      ],
-      urlLabel: "Lihat repositori",
-    })),
+    items: localizedProducts("id"),
   },
   careers: {
     index: "Karier",
@@ -408,13 +378,15 @@ const id: Dictionary = {
     },
   ],
   notFound: {
-    title: "Halaman ini berenang pergi.",
-    body: "Halaman yang Anda cari tidak ada atau telah dipindahkan. Mari kembali ke perairan yang familiar.",
+    title: "Halaman tidak ditemukan",
+    body: "Periksa kembali alamatnya atau cari tulisan yang Anda tuju di catatan riset kami.",
     home: "Kembali ke beranda",
     notes: "Baca catatan riset",
   },
   productDetail: {
     caseStudy: "Studi Kasus",
+    pipeline: "Baca alur pemrosesan log",
+    roadmap: "Lihat rencana pengembangan",
     followTitle: "Ikuti perkembangannya",
     followBody:
       "Detail teknis, catatan arsitektur, dan pembaruan progres diterbitkan di repositori publik.",
@@ -422,30 +394,6 @@ const id: Dictionary = {
     statusLabel: "Status",
     fieldLabel: "Bidang",
     typeLabel: "Jenis",
-    fieldValue: "Keamanan Siber",
-    typeValue: "Proyek riset",
-    sections: [
-      {
-        heading: "Masalahnya",
-        body: [
-          "Perangkat operasi keamanan dibangun untuk organisasi dengan tim keamanan khusus, anggaran pipeline data, dan waktu onboarding berminggu-minggu. Asumsi itu menyingkirkan sebagian besar organisasi yang sebenarnya butuh pemantauan: tim engineering kecil, laboratorium riset, dan perusahaan rintisan yang menjalankan beban kerja produksi nyata dengan segelintir orang.",
-          "Tim-tim ini menghadapi ancaman yang sama dengan perusahaan besar. Mereka hanya tidak mampu membeli perangkat yang sama, dari sisi harga maupun beban operasional. Hasilnya biasanya tidak ada visibilitas sama sekali, atau tumpukan notifikasi yang tidak terbaca.",
-        ],
-      },
-      {
-        heading: "Pendekatannya",
-        body: [
-          "HalimiSOC berawal dari pertanyaan riset, bukan daftar fitur: apa kumpulan kemampuan terkecil yang memberi tim kecil visibilitas jujur atas infrastruktur mereka, tanpa membutuhkan spesialis keamanan untuk mengoperasikannya?",
-          "Menjawabnya berarti sengaja memilih apa yang ditinggalkan. Setiap kemampuan dievaluasi dengan dua kriteria: apakah ia mempercepat kesadaran situasional tim kecil, dan bisakah ia dioperasikan tanpa pelatihan khusus?",
-        ],
-      },
-      {
-        heading: "Posisi kami saat ini",
-        body: [
-          "Proyek ini sedang dalam pengembangan aktif. Kami mendokumentasikan prosesnya, termasuk jalan buntu, di repositori publik seiring berjalannya pekerjaan. Keputusan teknis, catatan arsitektur, dan hasil evaluasi diterbitkan di sana, bukan disimpan internal.",
-        ],
-      },
-    ],
   },
 };
 
@@ -453,4 +401,9 @@ const dictionaries: Record<Locale, Dictionary> = { en, id };
 
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];
+}
+
+export function routeDictionary(lang: string) {
+  if (!isLocale(lang)) notFound();
+  return getDictionary(lang);
 }

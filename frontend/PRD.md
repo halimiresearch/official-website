@@ -1,15 +1,15 @@
 # Product Requirements Document (PRD)
 
-## Halimi Research — Corporate Landing Page
+## Halimi Research | Website perusahaan dan catatan riset
 
 | Informasi | Detail |
 |---|---|
 | Produk | Website company profile dan landing page Halimi Research |
-| Domain | `halimiresearch.com` |
+| Domain | `www.halimiresearch.com` |
 | Dokumen | PRD.md |
-| Versi | 1.0 |
-| Status | Draft siap diimplementasikan |
-| Bahasa utama | Inggris |
+| Versi | 2.0 |
+| Status | Implementasi lokal, menunggu verifikasi rilis |
+| Bahasa | Inggris dan Indonesia |
 | Target pasar | Global |
 | Platform | Web, responsive |
 
@@ -19,7 +19,7 @@
 
 Halimi Research membutuhkan website resmi yang memperkenalkan perusahaan, menjelaskan arah riset dan inovasinya, menampilkan pekerjaan atau produk yang sudah benar-benar tersedia, serta menyediakan jalur kontak bagi calon mitra, klien, peneliti, dan komunitas teknologi.
 
-Website harus terasa seperti perusahaan riset teknologi yang serius dan punya visi jangka panjang—bukan template agensi digital generik. Arah visual menggabungkan **editorial classic, academic, understated luxury, dan modern technology**: tipografi tegas, ruang kosong yang lega, layout terstruktur, garis pemisah halus, palet warna hangat-netral, serta aksen gelap yang kuat.
+Website harus terasa seperti perusahaan riset teknologi yang serius dan punya visi jangka panjang—bukan template agensi digital generik. Arah visual menggabungkan **editorial classic, academic, understated luxury, dan modern technology**: tipografi tegas, ruang kosong yang lega, layout terstruktur, garis pemisah halus, palet netral dan aksen merah.
 
 Referensi inspirasi struktur dan presentasi: [nousresearch.com](https://nousresearch.com/). Ambil inspirasi dari hierarki konten yang jelas—identitas dan misi, area fokus, produk/proyek, pembaruan, lalu footer—tanpa menyalin aset, copywriting, logo, ilustrasi, atau identitas visual khas Nous Research.
 
@@ -48,7 +48,7 @@ Versi pertama **tidak** mencakup:
 - Klaim tentang produk, pelanggan, tim, pendanaan, jumlah pengguna, benchmark, atau pencapaian yang belum dapat dibuktikan.
 - Animasi berat, WebGL/3D, video hero autoplay, atau efek visual yang mengorbankan performa.
 
-Blog, CMS, halaman karier, multi-bahasa, dan halaman detail produk dapat dipertimbangkan setelah kebutuhan konten benar-benar ada.
+Situs mencakup halaman karier, detail produk serta catatan riset dalam dua bahasa. CMS tetap di luar cakupan.
 
 ## 5. Pengguna dan Kebutuhan
 
@@ -79,11 +79,11 @@ Gunakan kata *exploring*, *researching*, *building*, atau *developing* sesuai st
 
 **Headline utama:**
 
-> Researching what comes next.
+> Building resilient technology through research.
 
 **Deskripsi pendukung:**
 
-> Halimi Research explores ideas and builds technology across software, artificial intelligence, cybersecurity, and digital infrastructure—with a focus on useful, resilient systems.
+> Halimi Research explores ideas and builds technology across software, artificial intelligence, cybersecurity, and digital infrastructure, with a focus on useful, resilient systems.
 
 **Alternatif headline:**
 
@@ -106,29 +106,13 @@ Headline dan deskripsi harus dapat diubah dari satu file konfigurasi konten, buk
 
 **Classic research institution meets modern technology company.** Website harus terasa tenang, intelektual, premium, dan tahan lama. Hindari tampilan startup generik yang penuh gradient neon, kartu membulat berlebihan, glassmorphism, dan animasi dekoratif tanpa tujuan.
 
-### 7.2 Palet warna awal
+### 7.2 Palet warna
 
-Palet di bawah adalah titik awal dan boleh disesuaikan saat implementasi, selama karakter classic, tenang, dan kontras tetap terjaga.
-
-| Token | Warna | Hex | Penggunaan |
-|---|---|---|---|
-| `--color-paper` | Warm Ivory | `#F4F1E9` | Latar utama |
-| `--color-surface` | Soft Linen | `#EAE5DA` | Latar section alternatif |
-| `--color-ink` | Deep Charcoal | `#191B19` | Teks utama, footer atau section gelap |
-| `--color-muted` | Stone Gray | `#706F68` | Teks sekunder |
-| `--color-accent` | Antique Brass | `#9A7B4F` | Aksen kecil, hover, detail garis |
-| `--color-border` | Warm Gray | `#D5CFC3` | Border, divider, garis grid |
-| `--color-white` | Clean White | `#FFFFFF` | Permukaan kontras seperlunya |
-
-Gunakan ivory dan charcoal sebagai warna dominan; brass hanya sebagai aksen. Jangan menggunakan warna aksen untuk paragraf panjang. Semua kombinasi teks/latar harus tetap terbaca dan lolos pemeriksaan kontras aksesibilitas.
+Gunakan token dari [globals.css](app/globals.css). Latar putih dan abu muda memisahkan bagian halaman. Teks utama memakai #111111, teks pendukung #5c5c5c, dan aksen merah #d42a20 menandai logo, fokus, dan interaksi.
 
 ### 7.3 Tipografi
 
-- **Display/headline:** serif editorial yang matang, misalnya `Cormorant Garamond`, `Instrument Serif`, atau pilihan sistem yang sejenis.
-- **Body/UI:** sans-serif modern dan netral, misalnya `Inter`, `Geist`, atau system sans-serif.
-- Gunakan kontras antara serif pada headline dan sans-serif pada navigasi, label, serta body text.
-- Batasi maksimal dua keluarga font utama; gunakan fallback yang layak dan strategi loading yang tidak menghambat render.
-- Headline harus besar tetapi tetap terukur di layar ponsel; hindari teks yang terpotong atau menyebabkan horizontal overflow.
+Gunakan Plus Jakarta Sans dari [konfigurasi font](lib/font.ts) dengan fallback sistem. Bedakan judul dan isi lewat ukuran, bobot, dan jarak. Uji keterbacaan judul panjang di kedua bahasa pada layar ponsel.
 
 ### 7.4 Layout dan elemen visual
 
@@ -137,7 +121,7 @@ Gunakan ivory dan charcoal sebagai warna dominan; brass hanya sebagai aksen. Jan
 - Sudut elemen cenderung persegi atau sedikit membulat; hindari bentuk pill untuk semua elemen.
 - Navigasi sederhana dan tidak terlalu tinggi.
 - Ikon seperlunya; jangan mengganti semua konsep dengan ikon generik.
-- Gunakan wordmark berbasis teks **HALIMI RESEARCH** sebagai identitas awal bila logo final belum tersedia.
+- Gunakan wordmark HalimiResearch dan logo ikan dari komponen LogoMark.
 - Visual proyek sebaiknya berupa screenshot, diagram, atau artwork orisinal yang benar-benar relevan. Jika belum ada aset, prioritaskan tipografi dan layout daripada gambar stok dekoratif.
 
 ### 7.5 Motion
@@ -146,13 +130,13 @@ Animasi bersifat opsional dan subtil: transisi warna, underline, atau kemunculan
 
 ## 8. Struktur Website dan Konten
 
-Versi pertama berupa **single-page landing page** dengan anchor navigation. Struktur section wajib:
+Beranda merangkum studio, produk, dan tulisan terbaru. Halaman terpisah memuat profil, karier, kontak, produk dan catatan riset. Versi Inggris memakai URL tanpa awalan. Versi Indonesia memakai `/id`. Bagian berikut menjelaskan cakupan konten di seluruh situs.
 
 ### 8.1 Header / Navigation
 
-- Wordmark `HALIMI RESEARCH`.
-- Tautan anchor: `About`, `Focus Areas`, `Selected Work`, dan `Contact`.
-- CTA kecil `Get in touch`.
+- Wordmark `HalimiResearch`.
+- Menu Research, Products, Careers dan About HalimiResearch beserta padanan Indonesia.
+- Pemilih bahasa membuka halaman yang sama dalam bahasa lain.
 - Header tetap sederhana; boleh sticky jika tidak menutupi konten dan tidak memakan banyak ruang di ponsel.
 - Navigasi mobile menggunakan menu yang jelas, dapat ditutup, dan dapat digunakan dengan keyboard.
 
@@ -162,11 +146,10 @@ Tujuan: menyampaikan identitas dan positioning perusahaan dengan cepat.
 
 Elemen:
 
-- Eyebrow kecil: `RESEARCH & INNOVATION`.
-- Headline: `Researching what comes next.`
+- Headline: `Building resilient technology through research.`
 - Deskripsi 1–2 kalimat tentang fokus Halimi Research.
-- CTA utama: `Explore our work` → scroll ke Selected Work.
-- CTA sekunder: `About Halimi Research` → scroll ke About.
+- CTA utama `Talk to our team` membuka `/contact`.
+- CTA sekunder `Explore our products` membuka `/products`.
 - Elemen visual editorial opsional, misalnya typographic mark, garis koordinat abstrak, atau pola geometris sederhana. Hindari visual AI generik seperti kepala robot, otak neon, atau globe digital stok.
 
 ### 8.3 About / Mission
@@ -197,7 +180,7 @@ Setiap area memiliki judul dan deskripsi singkat. Area fokus adalah cakupan eksp
 
 ### 8.6 Principles / Approach
 
-Tampilkan 3 prinsip ringkas, misalnya:
+Tampilkan prinsip kerja yang didukung contoh konkret. Contohnya
 
 - **Research-led:** mulai dari pemahaman masalah, eksperimen, dan evaluasi.
 - **Built with care:** mengutamakan kegunaan, maintainability, dan keamanan.
@@ -205,10 +188,10 @@ Tampilkan 3 prinsip ringkas, misalnya:
 
 Prinsip ini merupakan nilai kerja, bukan klaim sertifikasi atau jaminan hasil.
 
-### 8.7 Updates (Opsional)
+### 8.7 Catatan riset
 
 - Section hanya ditampilkan jika ada pengumuman, tulisan, rilis, atau pembaruan nyata.
-- Untuk MVP, pembaruan boleh berupa daftar statis yang diatur melalui file konten.
+- Indeks catatan riset dan RSS berasal dari MDX. Beranda memuat tiga tulisan terbaru.
 - Jangan membuat tanggal, berita, atau aktivitas seolah-olah sudah terjadi.
 - Jika belum ada pembaruan, section dapat ditiadakan tanpa meninggalkan ruang kosong.
 
@@ -222,7 +205,7 @@ Prinsip ini merupakan nilai kerja, bukan klaim sertifikasi atau jaminan hasil.
 
 ### 8.9 Footer
 
-- Wordmark `HALIMI RESEARCH`.
+- Wordmark `HalimiResearch`.
 - Kalimat deskripsi sangat singkat.
 - Tautan navigasi dan kanal resmi yang sudah tersedia.
 - Copyright menggunakan tahun berjalan secara otomatis.
@@ -233,7 +216,7 @@ Prinsip ini merupakan nilai kerja, bukan klaim sertifikasi atau jaminan hasil.
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-01 | Landing page menampilkan identitas, positioning, dan CTA utama pada area awal halaman. | Must |
-| FR-02 | Navigasi header mengarah ke section yang benar melalui anchor. | Must |
+| FR-02 | Navigasi membuka halaman yang sesuai dan mendukung tautan ke bagian Fokus. | Must |
 | FR-03 | Seluruh section inti tersusun sesuai urutan pada dokumen ini atau urutan final yang konsisten. | Must |
 | FR-04 | Link eksternal dan CTA hanya menggunakan tujuan valid yang telah dikonfigurasi. | Must |
 | FR-05 | Informasi brand dan konten utama dikelola melalui satu sumber konfigurasi konten yang mudah diperbarui. | Must |
@@ -244,6 +227,10 @@ Prinsip ini merupakan nilai kerja, bukan klaim sertifikasi atau jaminan hasil.
 | FR-10 | Tahun copyright diperbarui otomatis. | Should |
 | FR-11 | Animasi ringan mendukung preferensi reduced motion. | Should |
 | FR-12 | Struktur konten memungkinkan penambahan halaman proyek atau riset di kemudian hari. | Should |
+| FR-13 | Setiap artikel memiliki pasangan terjemahan, tanggal publikasi, atribusi, dan untuk eksperimen, metode, hasil serta keterbatasan. | Must |
+| FR-14 | URL yang tidak dikenal mengembalikan HTTP 404 dengan tautan ke beranda dan catatan riset. HTML awal 404 memakai bahasa Inggris. JavaScript memilih bahasa Indonesia di jalur /id/. | Must |
+| FR-15 | Detail produk memisahkan kemampuan yang sudah tersedia dan rencana pengembangan serta menautkan dokumentasi sumber. | Must |
+| FR-16 | Setiap perubahan melewati pemeriksaan [CI](../.github/workflows/website.yml). Prosedur rilis, log error, dan pemulihan mengikuti [README](README.md). | Must |
 
 ## 10. Persyaratan Non-Fungsional
 
@@ -281,7 +268,7 @@ Prinsip ini merupakan nilai kerja, bukan klaim sertifikasi atau jaminan hasil.
 ### SEO dan metadata
 
 - Setiap halaman memiliki title dan meta description yang deskriptif.
-- Konfigurasikan canonical URL untuk `https://halimiresearch.com/` setelah domain dan HTTPS siap.
+- Konfigurasikan canonical URL untuk `https://www.halimiresearch.com/` setelah domain dan HTTPS siap.
 - Sediakan Open Graph dan Twitter/X card metadata dengan gambar brand yang sah.
 - Sertakan favicon dan metadata theme color.
 - Buat `sitemap.xml` dan `robots.txt` jika didukung oleh stack yang digunakan.
@@ -302,27 +289,9 @@ Stack rekomendasi untuk landing page ringan:
 
 Jika repository sudah memiliki stack yang berjalan, ikuti stack tersebut selama semua acceptance criteria dapat dipenuhi. Jangan menambahkan database, CMS, UI framework, atau library animasi hanya untuk landing page sederhana.
 
-### Struktur file yang disarankan
+### Struktur implementasi
 
-```text
-app/
-  layout.tsx
-  page.tsx
-  globals.css
-components/
-  site-header.tsx
-  site-footer.tsx
-  section-heading.tsx
-  focus-area-item.tsx
-  project-item.tsx
-content/
-  site-config.ts
-public/
-  favicon.svg
-  og-image.png
-```
-
-Struktur ini merupakan saran, bukan kewajiban. Sesuaikan dengan pola repository yang sudah ada.
+Ikuti [panduan pengembangan dan rilis](README.md) untuk struktur rute, sumber data, perintah verifikasi dan prosedur pemulihan. Navigasi ringkas berlaku di bawah 1024 piksel. Halaman 404 mengutamakan dua tindakan, kembali ke beranda atau membuka catatan riset.
 
 ## 12. Pengelolaan Konten
 
@@ -343,7 +312,7 @@ Sediakan nilai kosong atau mekanisme untuk menyembunyikan item opsional. Hindari
 Pekerjaan MVP dianggap selesai apabila:
 
 1. Pengunjung dapat memahami Halimi Research, area fokusnya, dan langkah menghubungi perusahaan tanpa harus menebak.
-2. Semua section wajib tampil dengan copy yang konsisten, ringkas, dan berbahasa Inggris.
+2. Semua section wajib tampil dengan copy yang konsisten, ringkas, dan sesuai bahasa pada URL.
 3. Desain menampilkan karakter editorial klasik dan tech-forward melalui tipografi, whitespace, grid, garis halus, dan palet yang terkontrol.
 4. Tidak ada aset, copywriting, logo, atau ilustrasi khas Nous Research yang disalin. Referensi hanya digunakan untuk arah presentasi dan arsitektur informasi.
 5. Semua anchor, tombol, dan link yang ditampilkan bekerja dengan tujuan yang benar.
@@ -370,6 +339,8 @@ Pekerjaan MVP dianggap selesai apabila:
 
 ### P1 — Setelah fondasi stabil
 
+- Bahasa Indonesia, halaman karier, dan navigasi antarbahasa.
+
 - Updates atau research notes.
 - Halaman detail untuk proyek/publikasi yang telah dirilis.
 - OG image khusus dan penyempurnaan aset visual.
@@ -377,7 +348,7 @@ Pekerjaan MVP dianggap selesai apabila:
 
 ### P2 — Bukan target MVP
 
-- CMS, multilingual, careers page, contact form ber-backend, search, newsletter, dan animasi kompleks.
+- CMS, contact form ber-backend, search, newsletter, dan animasi kompleks.
 
 ## 15. Risiko dan Mitigasi
 

@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/reveal";
@@ -43,7 +44,7 @@ export function ProductDetailPage({
                   {d.fieldLabel}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  {d.fieldValue}
+                  {project.fieldValue}
                 </dd>
               </div>
               <div>
@@ -51,7 +52,7 @@ export function ProductDetailPage({
                   {d.typeLabel}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  {d.typeValue}
+                  {project.typeValue}
                 </dd>
               </div>
             </dl>
@@ -62,7 +63,7 @@ export function ProductDetailPage({
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-24">
           <div className="max-w-2xl space-y-16">
-            {d.sections.map((section, i) => (
+            {project.sections.map((section, i) => (
               <Reveal key={section.heading} delay={i * 80}>
                 <article>
                   <h2 className="text-2xl font-bold tracking-tight text-ink">
@@ -87,7 +88,11 @@ export function ProductDetailPage({
               <p className="mt-3 text-sm leading-6 text-muted">
                 {d.followBody}
               </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold underline underline-offset-4">
+                <a className="hover:text-accent" href={`${project.url}/${project.pipelinePath}`}>{d.pipeline}</a>
+                <a className="hover:text-accent" href={`${project.url}#roadmap`}>{d.roadmap}</a>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href={project.url}
                   target="_blank"
@@ -98,7 +103,7 @@ export function ProductDetailPage({
                 </a>
                 {project.noteSlug ? (
                   <Link
-                    href={`/notes/${project.noteSlug}`}
+                    href={localPath(dict.locale, `/notes/${project.noteSlug}`)}
                     className="inline-flex min-h-11 items-center justify-center border border-border px-6 text-sm font-semibold text-ink transition-colors hover:border-ink"
                   >
                     {d.readNote}

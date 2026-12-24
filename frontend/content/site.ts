@@ -1,4 +1,6 @@
-export const SITE_URL = "https://halimiresearch.com";
+import { products } from "./products";
+
+export const SITE_URL = "https://www.halimiresearch.com";
 
 export const site = {
   brand: {
@@ -130,37 +132,7 @@ export const site = {
     title: "Technology the world can rely on",
     intro:
       "Every product starts as a research question and ships only when it holds up in practice. Nothing here is a mockup.",
-    items: [
-      {
-        name: "HalimiSOC",
-        slug: "halimisoc",
-        status: "In Development",
-        tagline:
-          "Security operations for teams without a security department.",
-        description:
-          "A security operations project that asks what honest infrastructure visibility looks like for small teams, without the price tag or the operational overhead of enterprise tooling.",
-        features: [
-          {
-            title: "Right-sized visibility",
-            description:
-              "The smallest set of capabilities that keeps a small team aware of what matters in their infrastructure.",
-          },
-          {
-            title: "Operable without specialists",
-            description:
-              "Designed to be run by engineers, not by a dedicated security operations team.",
-          },
-          {
-            title: "Built in the open",
-            description:
-              "Technical decisions and progress are documented in the public repository as the work happens.",
-          },
-        ],
-        url: "https://github.com/halimiresearch/halimi-soc",
-        urlLabel: "View repository",
-        noteSlug: "why-we-are-building-halimisoc",
-      },
-    ],
+    items: products,
   },
   careers: {
     title: "Build resilient technology with us",

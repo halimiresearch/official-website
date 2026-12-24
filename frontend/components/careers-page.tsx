@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
@@ -10,7 +11,7 @@ export function CareersPage({ dict }: { dict: Dictionary }) {
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <SectionHeading
+            <SectionHeading as="h1"
               index={dict.careers.index}
               title={dict.careers.title}
               intro={dict.careers.intro}
@@ -65,7 +66,7 @@ export function CareersPage({ dict }: { dict: Dictionary }) {
                 {dict.careers.introduce}
               </a>
               <Link
-                href="/notes"
+                href={localPath(dict.locale, "/notes")}
                 className="inline-flex min-h-12 items-center justify-center border border-border px-7 text-sm font-semibold text-ink transition-colors hover:border-ink"
               >
                 {dict.careers.readResearch}

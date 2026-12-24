@@ -1,9 +1,7 @@
-"use client";
-
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { LanguageSwitch } from "@/lib/language-switch";
 import type { Dictionary } from "@/lib/dictionary";
-import type { Locale } from "@/lib/i18n";
 import { LogoMark } from "./logo-mark";
 
 function Chevron() {
@@ -27,19 +25,14 @@ function Chevron() {
 
 export function SiteHeader({
   dict,
-  locale,
 }: {
   dict: Dictionary;
-  locale: Locale;
 }) {
-  const closeMenu = (e: React.MouseEvent<HTMLElement>) =>
-    e.currentTarget.closest("details")?.removeAttribute("open");
-
   return (
     <header className="relative border-b border-border bg-paper">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
         <Link
-          href="/"
+          href={localPath(dict.locale, "/")}
           className="flex items-center gap-2.5"
           aria-label={dict.brand.homeAria}
         >
@@ -52,10 +45,10 @@ export function SiteHeader({
         {/* Desktop nav with dropdown groups */}
         <nav
           aria-label={dict.header.primaryAria}
-          className="hidden items-center gap-9 md:flex"
+          className="hidden items-center gap-9 lg:flex"
         >
           {dict.header.nav.map((group) => (
-            <details key={group.label} className="group relative">
+            <details name="primary" key={group.label} className="group relative">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
                 {group.label}
                 <Chevron />
@@ -65,8 +58,7 @@ export function SiteHeader({
                   {group.children.map((item) => (
                     <li key={item.href}>
                       <Link
-                        href={item.href}
-                        onClick={closeMenu}
+                        href={localPath(dict.locale, item.href)}
                         className="block px-5 py-3 transition-colors hover:bg-surface"
                       >
                         <span className="text-sm font-semibold text-ink">
@@ -84,12 +76,12 @@ export function SiteHeader({
           ))}
         </nav>
 
-        <div className="hidden md:block">
-          <LanguageSwitch locale={locale} label={dict.header.languageAria} />
+        <div className="hidden lg:block">
+          <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
         </div>
 
         {/* Mobile nav */}
-        <details className="group md:hidden">
+        <details name="primary" className="group lg:hidden">
           <summary
             className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 border border-border px-4 text-sm font-semibold text-ink transition-colors hover:border-ink [&::-webkit-details-marker]:hidden"
           >
@@ -108,8 +100,7 @@ export function SiteHeader({
                 {group.children.map((item) => (
                   <Link
                     key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
+                    href={localPath(dict.locale, item.href)}
                     className="block px-6 py-2.5 text-sm font-medium text-ink"
                   >
                     {item.label}
@@ -119,7 +110,7 @@ export function SiteHeader({
               </div>
             ))}
             <div className="border-t border-border px-6 py-4">
-              <LanguageSwitch locale={locale} label={dict.header.languageAria} />
+              <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
             </div>
           </nav>
         </details>

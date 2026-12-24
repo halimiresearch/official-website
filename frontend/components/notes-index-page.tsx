@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
@@ -20,7 +21,7 @@ export function NotesIndexPage({
     <section className="border-b border-border">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <SectionHeading
+          <SectionHeading as="h1"
             index={copy.index}
             title={copy.title}
             intro={copy.intro}
@@ -31,7 +32,7 @@ export function NotesIndexPage({
             <ul className="mt-12 max-w-3xl divide-y divide-border border-y border-border">
               {notes.map((note) => (
                 <li key={note.slug}>
-                  <Link href={`/notes/${note.slug}`} className="group block py-7">
+                  <Link href={localPath(dict.locale, `/notes/${note.slug}`)} className="group block py-7">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
                       <h2 className="text-lg font-bold text-ink transition-colors group-hover:text-accent">
                         {note.title}

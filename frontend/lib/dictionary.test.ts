@@ -32,9 +32,11 @@ describe("dictionaries", () => {
     }
   });
 
-  test("every product links somewhere real", () => {
+  test("product slugs are unique and referenced notes exist", () => {
     const dict = getDictionary("en");
     expect(dict.products.items.length).toBeGreaterThan(0);
+    const slugs = dict.products.items.map((item) => item.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
     for (const item of dict.products.items) {
       expect(item.slug.length).toBeGreaterThan(0);
       expect(item.url.startsWith("https://")).toBe(true);

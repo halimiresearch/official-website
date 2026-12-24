@@ -17,16 +17,19 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
-  // Cache Components stays off: every page reads the locale cookie per
-  // request, so nothing here benefits from prerendering, and the static
-  // shell model breaks explicit notFound() in dynamic routes.
-  cacheComponents: false,
+  experimental: { globalNotFound: true },
+  pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
+  async rewrites() {
+    return [
+      { source: "/", destination: "/en" },
+      { source: "/:section(about|careers|contact|notes|products)/:rest*", destination: "/en/:section/:rest*" },
+    ];
+  },
   reactCompiler: true,
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
       { source: "/work", destination: "/products", permanent: true },
       { source: "/work/:slug", destination: "/products/:slug", permanent: true },
       { source: "/blog", destination: "/notes", permanent: true },
@@ -46,7 +49,7 @@ const nextConfig: NextConfig = {
 };
 
 const withMDX = createMDX({
-  extension: /\.(md|mdx)$/,
+  extension: /\.mdx$/,
   options: {
     remarkPlugins: ["remark-frontmatter"],
   },

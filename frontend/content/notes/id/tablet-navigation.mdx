@@ -1,0 +1,35 @@
+---
+title: "Mengapa navigasi kami perlu 838 piksel di layar 768 piksel"
+date: "2026-12-24"
+description: "Pengujian dua bahasa di layar tablet menunjukkan kapan menu desktop mulai melampaui layar. Berikut cara mengulangi pengukurannya."
+tags: ["web", "pengujian"]
+---
+
+Di layar selebar 768 piksel CSS, ujung kanan pemilih bahasa di situs versi Inggris melewati batas layar sejauh 70 piksel. Setelah beralih ke bahasa Indonesia, selisihnya tinggal 16 piksel. Keduanya masih terlalu lebar.
+
+## Cara kami mengukur
+
+Kami membuka beranda di Chromium tanpa antarmuka grafis dengan tinggi layar 900 piksel CSS. Setelah huruf selesai dimuat, kami membandingkan lebar dokumen dengan lebar area tampilan. Kami juga mengukur posisi tepi kanan setiap elemen di baris navigasi untuk mencari elemen yang paling jauh melewati layar.
+
+- Pada lebar 768 piksel, dokumen versi Inggris mencapai 838 piksel dan versi Indonesia 784 piksel.
+- Pada lebar 820 piksel, versi Inggris masih mencapai 838 piksel. Versi Indonesia sudah muat.
+- Pada lebar 1024 piksel, keduanya muat.
+
+Menu desktop muncul mulai lebar 768 piksel. Nama studio, pilihan menu, dan pemilih bahasa harus berbagi satu baris. Memperpendek teks dalam satu bahasa saja masih menyisakan masalah pada bahasa lain.
+
+## Apa yang berubah
+
+Kami mempertahankan menu ringkas sampai lebar layar mencapai 1024 piksel. Pada layar 768 piksel, lebar dokumen kini tepat 768 piksel dalam kedua bahasa. Pemilih bahasa berada di dalam menu ringkas.
+
+## Cara mengulangi pengujian
+
+Buka [beranda Inggris](/) lalu [beranda Indonesia](/id). Atur area tampilan di peramban ke 768 kali 900 piksel. Jalankan kode ini di konsol pada setiap halaman.
+
+```js
+await document.fonts.ready
+document.documentElement.scrollWidth - window.innerWidth
+```
+
+Hasil positif berarti dokumen melampaui layar. Uji regresi kami memeriksa seluruh halaman di peta situs pada lebar 360, 768, 820, 1024, dan 1440 piksel. Saat server produksi lokal berjalan, jalankan `bun run test:e2e` dari direktori frontend.
+
+Pengukuran ini tidak mendeteksi teks yang terpotong di dalam kotak dengan lebar tetap. Karena itu kami juga membuka menu ringkas dan mengikuti tautannya. Hasil ini berlaku untuk Chromium pada satu mesin. Jenis huruf pengganti dan tingkat pembesaran bisa mengubah lebar teks.

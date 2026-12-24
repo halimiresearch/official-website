@@ -1,6 +1,7 @@
 import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
 import type { Dictionary } from "@/lib/dictionary";
+import { halimiSOC } from "@/content/products";
 
 export function AboutPage({ dict }: { dict: Dictionary }) {
 
@@ -9,7 +10,7 @@ export function AboutPage({ dict }: { dict: Dictionary }) {
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <SectionHeading index={dict.about.index} title={dict.about.title} />
+            <SectionHeading as="h1" index={dict.about.index} title={dict.about.title} />
           </Reveal>
           <Reveal delay={120}>
             <div className="mt-10 grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
@@ -42,6 +43,12 @@ export function AboutPage({ dict }: { dict: Dictionary }) {
                   {paragraph}
                 </p>
               ))}
+              <h3 className="pt-4 text-xl font-bold">{dict.about.teamTitle}</h3>
+              <p className="leading-8 text-muted">{dict.about.team}</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold underline underline-offset-4">
+                <a className="hover:text-accent" href={`${halimiSOC.url}#author`}>{dict.about.teamSource}</a>
+                <a className="hover:text-accent" href="https://github.com/halimiresearch#readme">{dict.about.studioSource}</a>
+              </div>
             </div>
           </Reveal>
         </div>

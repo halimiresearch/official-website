@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionary";
 import { site } from "@/content/site";
@@ -9,7 +10,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
-          <Link href="/" className="flex w-fit items-center gap-2.5">
+          <Link href={localPath(dict.locale, "/")} className="flex w-fit items-center gap-2.5">
             <span className="text-lg font-bold tracking-tight text-ink">
               {dict.brand.wordmark}
             </span>
@@ -28,7 +29,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
             {dict.products.items.map((item) => (
               <li key={item.slug}>
                 <Link
-                  href={`/products/${item.slug}`}
+                  href={localPath(dict.locale, `/products/${item.slug}`)}
                   className="py-1 text-sm text-muted underline-offset-4 transition-colors hover:text-ink"
                 >
                   {item.name}
@@ -45,7 +46,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
           <ul className="mt-4 space-y-2.5">
             <li>
               <Link
-                href="/notes"
+                href={localPath(dict.locale, "/notes")}
                 className="py-1 text-sm text-muted underline-offset-4 transition-colors hover:text-ink"
               >
                 {dict.footer.researchNotes}
@@ -61,7 +62,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
           <ul className="mt-4 space-y-2.5">
             <li>
               <Link
-                href="/about"
+                href={localPath(dict.locale, "/about")}
                 className="py-1 text-sm text-muted underline-offset-4 transition-colors hover:text-ink"
               >
                 {dict.footer.corporateInfo}
@@ -69,7 +70,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
             </li>
             <li>
               <Link
-                href="/careers"
+                href={localPath(dict.locale, "/careers")}
                 className="py-1 text-sm text-muted underline-offset-4 transition-colors hover:text-ink"
               >
                 {dict.footer.careers}
@@ -77,7 +78,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
             </li>
             <li>
               <Link
-                href="/contact"
+                href={localPath(dict.locale, "/contact")}
                 className="py-1 text-sm text-muted underline-offset-4 transition-colors hover:text-ink"
               >
                 {dict.footer.contact}

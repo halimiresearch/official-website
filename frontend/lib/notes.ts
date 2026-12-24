@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import type { Locale } from "./i18n";
+import { cache } from "react";
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
 
 const NOTES_DIR = path.join(process.cwd(), "content", "notes");
 
-const SLUG_PATTERN = /^[a-z0-9-]+$/i;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type NoteMeta = {
@@ -16,36 +17,21 @@ export type NoteMeta = {
   tags: string[];
 };
 
-function readNoteFile(fileName: string): NoteMeta | null {
-  const slug = fileName.replace(/\.mdx?$/, "");
-  if (!SLUG_PATTERN.test(slug)) return null;
-
-  let raw: string;
-  try {
-    raw = fs.readFileSync(path.join(NOTES_DIR, fileName), "utf8");
-  } catch {
-    return null;
-  }
-  const { data } = matter(raw);
-
-  if (typeof data.title !== "string" || typeof data.date !== "string") {
-    return null;
-  }
+export function parseNote(slug: string, raw: string): NoteMeta {
+  const { data, content } = matter(raw);
+  const { title, date, description, tags } = data;
   if (
-    !DATE_PATTERN.test(data.date) ||
-    Number.isNaN(Date.parse(`${data.date}T00:00:00`))
+    !SLUG_PATTERN.test(slug) || !content.trim() ||
+    typeof title !== "string" || !title.trim() ||
+    typeof description !== "string" || !description.trim() ||
+    typeof date !== "string" || !DATE_PATTERN.test(date) ||
+    !Number.isFinite(Date.parse(date)) ||
+    new Date(date).toISOString().slice(0, 10) !== date ||
+    !Array.isArray(tags) || tags.some((tag) => typeof tag !== "string" || !tag.trim())
   ) {
-    return null;
+    throw new Error(`Invalid note slug or frontmatter: ${slug}`);
   }
-
-  return {
-    slug,
-    title: data.title,
-    date: data.date,
-    description:
-      typeof data.description === "string" ? data.description : "",
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-  };
+  return { slug, title, date, description, tags };
 }
 
 // Invalid dates fall back to the raw string so a bad frontmatter date
@@ -72,21 +58,18 @@ export function getNoteYear(iso: string): string {
   return Number.isNaN(time) ? iso : String(new Date(time).getFullYear());
 }
 
-export function getAllNotes(): NoteMeta[] {
-  if (!fs.existsSync(NOTES_DIR)) return [];
-  return fs
-    .readdirSync(NOTES_DIR)
-    .filter((f) => /\.mdx?$/.test(f))
-    .map(readNoteFile)
-    .filter((n): n is NoteMeta => n !== null)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
-}
+export const getAllNotes = cache((locale: Locale = DEFAULT_LOCALE): NoteMeta[] => {
+  const dir = locale === DEFAULT_LOCALE ? NOTES_DIR : path.join(NOTES_DIR, locale);
+  return fs.readdirSync(dir)
+    .filter((file) => /\.mdx?$/i.test(file))
+    .map((file) => {
+      if (!file.endsWith(".mdx")) throw new Error(`Expected .mdx: ${file}`);
+      return parseNote(file.slice(0, -4), fs.readFileSync(path.join(dir, file), "utf8"));
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+});
 
-export function getNote(slug: string): NoteMeta | null {
+export function getNote(slug: string, locale: Locale = DEFAULT_LOCALE): NoteMeta | null {
   if (!SLUG_PATTERN.test(slug)) return null;
-  for (const ext of [".mdx", ".md"]) {
-    const file = path.join(NOTES_DIR, `${slug}${ext}`);
-    if (fs.existsSync(file)) return readNoteFile(`${slug}${ext}`);
-  }
-  return null;
+  return getAllNotes(locale).find((note) => note.slug === slug) ?? null;
 }

@@ -42,6 +42,7 @@ const components: MDXComponents = {
   ),
   pre: (props) => (
     <pre
+      tabIndex={0}
       className="mt-8 overflow-x-auto border border-border bg-surface p-5 font-mono text-sm leading-7 text-ink"
       {...props}
     />

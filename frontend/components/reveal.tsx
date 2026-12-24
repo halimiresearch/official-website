@@ -19,26 +19,22 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.add("is-visible");
-      return;
-    }
+    if (!el || !("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        el.getBoundingClientRect().top < window.innerHeight) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
-    );
-
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.classList.remove("pending");
+        observer.disconnect();
+      }
+    });
     observer.observe(el);
-    return () => observer.disconnect();
+    el.classList.add("pending");
+    return () => {
+      el.classList.remove("pending");
+      observer.disconnect();
+    };
   }, []);
 
   return (
