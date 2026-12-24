@@ -3,6 +3,8 @@ import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
 import type { Dictionary } from "@/lib/dictionary";
 import { site } from "@/content/site";
+import Link from "next/link";
+import { localPath } from "@/lib/i18n";
 
 export function ContactPage({ dict }: { dict: Dictionary }) {
 
@@ -17,6 +19,9 @@ export function ContactPage({ dict }: { dict: Dictionary }) {
             <p className="max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
               {dict.contact.body}
             </p>
+            <Link className="mt-5 inline-block text-sm font-bold underline underline-offset-4 hover:text-accent" href={localPath(dict.locale, "/collaboration")}>
+              {dict.locale === "id" ? "Cara mengajukan kolaborasi" : "How to propose a collaboration"}
+            </Link>
 
             <h2 className="mt-12 text-lg font-bold text-ink">
               {dict.contact.expectationsTitle}

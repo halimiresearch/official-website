@@ -37,14 +37,23 @@ export default async function CompanyPage({ params }: Props) {
         </div>
       )}
       <div className="mt-12 divide-y divide-border border-y border-border">
-        {entries.map(({ heading, body, href, link }) => (
+        {entries.map(({ heading, body, href, link }, index) => slug === "timeline" ? (
+          <details key={heading} name="milestones" open={index === entries.length - 1} className="group relative ml-2 border-l border-border pl-6">
+            <summary className="flex list-none items-center justify-between py-6 text-lg font-bold hover:text-accent group-open:text-accent">
+              <span aria-hidden="true" className="absolute -left-1.5 size-3 rounded-full border border-faint bg-paper group-open:border-accent group-open:bg-accent" />
+              {heading}<span aria-hidden="true" className="text-xl group-open:rotate-45">+</span>
+            </summary>
+            <p className="max-w-2xl leading-8">{body}</p>
+            {href && <a className={linkStyle + " mb-6"} href={href.startsWith("/") ? localPath(lang, href) : href}>{link}</a>}
+          </details>
+        ) : (
           <div key={heading} className="grid gap-4 py-9 md:grid-cols-[1fr_2fr] md:gap-12">
             <h2 className="text-xl font-bold tracking-tight">{heading}</h2>
             <div>
               <p className="max-w-2xl leading-8 text-muted">{body}</p>
               {href && (href.startsWith("/") && !href.includes(".") ?
                 <Link className={linkStyle} href={localPath(lang, href)}>{link}</Link> :
-                <a className={linkStyle} href={href} download={href.endsWith(".svg")}>{link}</a>)}
+                <a className={linkStyle} href={href} download={/\.(svg|pdf)$/.test(href)}>{link}</a>)}
             </div>
           </div>
         ))}

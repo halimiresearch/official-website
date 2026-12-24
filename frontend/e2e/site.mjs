@@ -7,6 +7,9 @@ try {
   const page = await browser.newPage({ baseURL: origin });
   page.setDefaultTimeout(5000);
   const errors = [];
+  const external = new Set();
+  const anchors = new Set();
+  const targets = new Set();
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
     if (message.type() === "error") errors.push(message.text());
@@ -19,6 +22,16 @@ try {
     .map(match => new URL(match[1]).pathname);
   assert(paths.includes("/") && paths.includes("/id"));
   assert.equal(new Set(paths).size, paths.length);
+  for (const lang of ["en", "id"]) {
+    const prefix = lang === "en" ? "" : "/id";
+    const feed = await page.request.get(prefix + "/rss.xml");
+    assert.equal(feed.status(), 200);
+    const xml = await feed.text();
+    assert(xml.includes(`<language>${lang}</language>`));
+    for (const path of paths.filter(path => path.startsWith(prefix + "/notes/"))) {
+      assert(xml.includes(path + "</guid>"));
+    }
+  }
   for (const path of paths) {
     const response = await page.goto(path);
     assert.equal(response.status(), 200, path);
@@ -27,12 +40,12 @@ try {
     assert.equal(await page.locator("html").getAttribute("lang"), lang, path);
     assert.equal(await page.locator("h1").count(), 1, path);
     if (path.endsWith("/products/halimisoc")) {
-      const previews = page.locator('main img[src^="/halimisoc/"]');
+      const previews = page.locator('main a[href^="/halimisoc/"] img');
       assert.equal(await previews.count(), 2);
       for (const preview of await previews.all()) {
         await preview.scrollIntoViewIfNeeded();
         await preview.evaluate(img => img.decode());
-        assert.equal(await preview.evaluate(img => img.naturalWidth), 1440);
+        assert(await preview.evaluate(img => img.naturalWidth > 0 && img.srcset.includes("w")));
       }
     }
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -40,34 +53,75 @@ try {
     assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), canonical);
     for (const locale of ["id", "en"]) {
       const alt = await page.locator(`link[hreflang="${locale}"]`).getAttribute("href");
+      const expected = (locale === "id" ? "/id" : "") + path.replace(/^\/id(?=\/|$)/, "");
+      assert.equal(new URL(alt).pathname, expected.replace(/\/$/, "") || "/", alt);
       assert(paths.includes(new URL(alt).pathname), alt);
     }
-    if (path.includes("/notes/")) {
+    const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(raw => JSON.parse(raw));
+    if (/\/(notes|products|research)\//.test(path)) {
+      const trail = schemas.find(s => s["@type"] === "BreadcrumbList").itemListElement;
+      assert.equal(trail.at(-1).item, canonical);
+      assert.deepEqual(trail.map(item => item.position), [1, 2, 3]);
+    }
+    if (path.includes("/products/")) {
+      const app = schemas.find(s => s["@type"].includes("SoftwareApplication"));
+      assert.equal(app.url, canonical);
+      assert.equal(app.inLanguage, lang);
+      assert.equal(app.name, await page.locator("h1").textContent());
+    }
+    if (/\/(notes|products)\//.test(path)) {
       const cover = await page.locator('meta[property="og:image"]').getAttribute("content");
       assert.equal(cover, canonical + "/cover");
       const png = await page.request.get(new URL(cover).pathname);
       assert.equal(png.status(), 200, cover);
       assert.match(png.headers()["content-type"], /image\/png/);
+    }
+    if (path.includes("/notes/")) {
       assert(await page.locator("article aside nav a").evaluateAll(links =>
         links.length > 0 && links.every(link => document.getElementById(decodeURIComponent(link.hash.slice(1))))), path);
-      const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
-      assert(schemas.map(raw => JSON.parse(raw)).some(data =>
+      assert(schemas.some(data =>
         data["@type"] === "Article" && data.mainEntityOfPage === canonical));
     }
-    for (const href of await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => link.pathname))) {
-      if (href.endsWith(".svg") || href.endsWith(".png") || href.endsWith(".pdf") || href.endsWith(".txt")) {
+    for (const id of await page.locator("[id]").evaluateAll(nodes => nodes.map(n => n.id))) {
+      targets.add(path + "#" + id);
+    }
+    for (const url of await page.locator("a[href]").evaluateAll(links => links.map(link => link.href))) {
+      const { pathname: href, origin: host, hash, protocol } = new URL(url);
+      if (protocol === "mailto:") continue;
+      if (host !== origin) {
+        assert.equal(protocol, "https:", url);
+        external.add(url.split("#")[0]);
+        continue;
+      }
+      if (hash) anchors.add(href + decodeURIComponent(hash));
+      if (/\.(svg|png|pdf|txt|xml)$/.test(href)) {
         assert.equal((await page.request.get(href)).status(), 200, href);
         continue;
       }
       assert(paths.includes(href), `${path} -> ${href}`);
     }
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [360, 768, 820, 1024, 1440]) {
+    for (const width of [320, 360, 768, 820, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, path);
     }
   }
 
+  for (const anchor of anchors) assert(targets.has(anchor), "Broken fragment " + anchor);
+  if (process.env.CHECK_EXTERNAL === "1") {
+    const broken = [];
+    for (const url of external) {
+      try {
+        const result = await page.request.get(url, { timeout: 10000 });
+        if ([404, 410].includes(result.status())) broken.push(url);
+        else if (!result.ok()) console.warn("Unverified", result.status(), url);
+        await result.dispose();
+      } catch (error) {
+        console.warn("Unverified", url, error.message.split("\n")[0]);
+      }
+    }
+    assert.deepEqual(broken, []);
+  }
   await page.goto("/");
   await page.locator('main a[href="/contact"]').first().click();
   await page.waitForURL("**/contact");
@@ -118,6 +172,8 @@ try {
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
   }
   await checkCopy("Copy code", await page.locator("#article-body pre").textContent());
+  await checkCopy("Copy link", await page.locator('link[rel="canonical"]').getAttribute("href"));
+  assert.match(await page.getByText("Share article").getAttribute("href"), /^mailto:\?subject=/);
   await page.locator("article summary").click();
   await checkCopy("Copy BibTeX", await page.locator("article details pre").textContent());
   await page.locator("article aside nav a").last().click();
@@ -128,6 +184,40 @@ try {
   assert.equal((await logo).suggestedFilename(), "halimi-research.svg");
   await page.goto("/contact");
   await checkCopy("Copy email", (await page.locator('main a[href^="mailto:"]').first().getAttribute("href")).slice(7));
+  await page.keyboard.press("Control+k");
+  const finder = page.getByRole("dialog", { name: "Search site" });
+  await finder.getByRole("searchbox").fill("zz-no-match");
+  await finder.getByText(/No results/).waitFor();
+  await finder.getByRole("searchbox").fill("atenechat server");
+  await finder.getByRole("link", { name: "AteneChat Server" }).click();
+  await page.waitForURL("**/products/atenechat-server");
+  await page.getByText(/Java · License AGPL-3.0/).waitFor();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.getByRole("button", { name: "Search site" }).click();
+  await finder.getByRole("searchbox").fill("Cybersecurity");
+  await finder.getByRole("link", { name: "Cybersecurity", exact: true }).click();
+  await page.waitForURL("**/research/cybersecurity");
+  await page.locator('main a[href="/products/halimisoc"]').click();
+  await page.waitForURL("**/products/halimisoc");
+  for (const preview of await page.locator('main a[href$=".png"]').all()) {
+    await preview.click();
+    const modal = page.getByRole("dialog");
+    await modal.getByText("100%").click();
+    await modal.getByText("Fit to screen").click();
+    await page.keyboard.press("Escape");
+    assert.equal(await modal.count(), 0);
+  }
+  const pipeline = page.locator('details[name="pipeline"]');
+  assert.equal(await pipeline.count(), 7);
+  for (const step of (await pipeline.all()).slice(1)) {
+    await step.locator("summary").click();
+    assert(await step.locator("p").isVisible());
+  }
+  await page.goto("/id/timeline");
+  const milestones = page.locator('details[name="milestones"]');
+  await milestones.first().locator("summary").click();
+  assert(await milestones.first().locator("p").isVisible());
+  assert.equal(await milestones.last().locator("p").isVisible(), false);
   assert.deepEqual(errors, []);
   const missingPage = await browser.newPage({ baseURL: origin });
   missingPage.setDefaultTimeout(5000);
@@ -160,7 +250,7 @@ try {
     assert(await plain.locator('main a[href^="mailto:"]').evaluate(link =>
       link.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
   }
-  console.log(`${paths.length} pages checked at 5 widths, navigation and no-JS checks passed`);
+  console.log(`${paths.length} pages checked at 6 widths, navigation and no-JS checks passed`);
 } finally {
   await browser.close();
 }

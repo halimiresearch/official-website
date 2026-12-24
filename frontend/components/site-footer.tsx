@@ -54,6 +54,9 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
                 {dict.footer.researchNotes}
               </Link>
             </li>
+            {(["methodology", "responsible-ai"] as const).map(slug => (
+              <li key={slug}><Link className="py-1 text-sm text-muted hover:text-ink" href={localPath(dict.locale, "/" + slug)}>{pages[slug].title}</Link></li>
+            ))}
           </ul>
         </nav>
 
@@ -86,7 +89,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
                 {dict.footer.contact}
               </Link>
             </li>
-            {(["people", "news", "timeline"] as const).map(slug => (
+            {(["mission", "people", "collaboration", "press", "news", "timeline"] as const).map(slug => (
               <li key={slug}><Link className="py-1 text-sm text-muted hover:text-ink" href={localPath(dict.locale, "/" + slug)}>{pages[slug].title}</Link></li>
             ))}
             {site.contact.socials.map((s) => (
@@ -111,7 +114,7 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
             © {new Date().getFullYear()} {dict.footer.rights}
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-3 py-2">
-            {(["open-source", "brand", "security", "privacy"] as const).map(slug => (
+            {(["open-source", "brand", "security", "privacy", "legal"] as const).map(slug => (
               <Link key={slug} className="py-1 hover:text-ink hover:underline" href={localPath(dict.locale, "/" + slug)}>{pages[slug].title}</Link>
             ))}
           </div>

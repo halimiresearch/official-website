@@ -4,6 +4,9 @@ import { LanguageSwitch } from "@/lib/language-switch";
 import { ThemeSelect } from "./theme";
 import type { Dictionary } from "@/lib/dictionary";
 import { LogoMark } from "./logo-mark";
+import { SiteSearch } from "./site-search";
+import { companyPages } from "@/content/company";
+import { getAllNotes } from "@/lib/notes";
 
 function Chevron() {
   return (
@@ -29,12 +32,26 @@ export function SiteHeader({
 }: {
   dict: Dictionary;
 }) {
+  const lang = dict.locale;
+  const entries = [
+    { href: "/", title: dict.footer.home },
+    { href: "/about", title: dict.about.index, keywords: dict.about.title },
+    { href: "/products", title: dict.footer.products },
+    { href: "/notes", title: dict.notes.title },
+    { href: "/careers", title: dict.footer.careers },
+    { href: "/contact", title: dict.footer.contact },
+    ...dict.focus.map(f => ({ href: "/research/" + f.slug, title: f.title, keywords: f.description })),
+    ...dict.products.items.map(p => ({ href: "/products/" + p.slug, title: p.name, keywords: p.tagline + " " + p.language })),
+    ...getAllNotes(lang).map(n => ({ href: "/notes/" + n.slug, title: n.title, keywords: [n.description, ...n.tags].join(" ") })),
+    ...Object.entries(companyPages(lang)).map(([slug, page]) => ({ href: "/" + slug, title: page.title, keywords: page.entries.map(e => e.heading).join(" ") })),
+  ].map(item => ({ ...item, href: localPath(lang, item.href) }));
   return (
     <header className="relative border-b border-border bg-paper">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-4 py-3 sm:gap-3 sm:px-8 sm:py-4">
         <Link
           href={localPath(dict.locale, "/")}
           className="brand-link flex items-center gap-2.5"
+          prefetch={false}
           aria-label={dict.brand.homeAria}
         >
           <span className="text-lg font-bold tracking-tight text-ink">
@@ -77,9 +94,12 @@ export function SiteHeader({
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
-          <ThemeSelect locale={dict.locale} />
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <SiteSearch entries={entries} id={lang === "id"} />
+          <div className="hidden items-center gap-3 lg:flex">
+            <LanguageSwitch locale={dict.locale} label={dict.header.languageAria} />
+            <ThemeSelect locale={dict.locale} />
+          </div>
         </div>
 
         {/* Mobile nav */}

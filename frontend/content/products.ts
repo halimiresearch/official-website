@@ -1,6 +1,9 @@
 export const halimiSOC = {
   name: "HalimiSOC",
   slug: "halimisoc",
+  language: "Go",
+  upstream: "",
+  license: "MIT",
   url: "https://github.com/halimiresearch/halimi-soc",
   noteSlug: "why-we-are-building-halimisoc",
   pipelinePath: "blob/main/docs/architecture/pipeline.md",
@@ -103,4 +106,45 @@ export const halimiSOC = {
   },
 };
 
-export const products = [halimiSOC];
+function fork(name: string, slug: string, repo: string, language: string, upstream: string,
+  en: [string, string, string, string, string], id: [string, string, string, string, string]) {
+  function copy([typeValue, tagline, description, heading, guide]: typeof en, indonesia: boolean) {
+    return {
+      typeValue, tagline, description,
+      status: indonesia ? "Fork riset" : "Research fork",
+      fieldValue: indonesia ? "Komunikasi" : "Messaging",
+      sections: [
+        { heading: indonesia ? "Asal kode" : "Source project", body: [
+          indonesia ? `Repositori ini merupakan fork dari ${upstream}. Fitur di bawah mengacu pada kode sumber proyek asal. Tautan unduhan Signal di README mengarah ke produk Signal.`
+            : `This repository is a fork of ${upstream}. The features described here come from the upstream code. Signal download links in the README point to Signal’s own builds.`,
+        ] },
+        { heading, body: [guide] },
+      ],
+      urlLabel: indonesia ? "Lihat repositori" : "View repository",
+    };
+  }
+  return {
+    slug, name, language, license: "AGPL-3.0", upstream,
+    url: "https://github.com/halimiresearch/" + repo, pipelinePath: "blob/main/README.md", noteSlug: "",
+    en: copy(en, false), id: copy(id, true),
+  };
+}
+
+export const products = [
+  halimiSOC,
+  fork("AteneChat", "atenechat", "AteneChat-Android", "Kotlin", "Signal-Android",
+    ["Android client", "The Android client in our messaging research.", "The Kotlin app brings messages, attachments and calls together on Android.",
+      "Tracing a conversation", "Start with the app module to see how a conversation is displayed. Follow the dependency declarations to identify the library version the client expects before testing a local build."],
+    ["Klien Android", "Aplikasi Android untuk riset perpesanan kami.", "Aplikasi Kotlin ini menangani pesan, lampiran, dan panggilan di Android.",
+      "Menelusuri percakapan", "Mulai dari modul app untuk melihat cara aplikasi menampilkan percakapan. Periksa deklarasi dependensi untuk mengetahui versi pustaka yang dibutuhkan sebelum mencoba build lokal."]),
+  fork("AteneChat Server", "atenechat-server", "AteneChat-Server", "Java", "Signal-Server",
+    ["Server", "The service behind message delivery.", "The Java service includes WebSocket resources and uses FoundationDB for storage.",
+      "Preparing a test deployment", "Use the Java version in .java-version and install the FoundationDB client on the host. Run ./mvnw clean test from the repository root. Review TESTING.md for integration tests before starting an isolated instance. The README covers building and testing only. Production configuration still needs validation."],
+    ["Server", "Layanan untuk pengiriman pesan.", "Layanan Java ini mencakup modul WebSocket dan menggunakan FoundationDB sebagai penyimpanan.",
+      "Menyiapkan lingkungan uji", "Gunakan versi Java dalam .java-version dan pasang klien FoundationDB pada host. Jalankan ./mvnw clean test dari direktori utama. Ikuti TESTING.md untuk uji integrasi sebelum menjalankan instans terisolasi. README membahas build dan pengujian. Konfigurasi produksi masih perlu divalidasi."]),
+  fork("libatenechat", "libatenechat", "libatenechat", "Rust", "libsignal",
+    ["Library", "A shared Rust library for messaging clients.", "Bindings expose the Rust implementation to Java, Swift and Node.js applications.",
+      "Testing the Android integration", "Use the Java/Android section of the README to build the library locally. Match the client’s dependency version, then follow the local build instructions to test it in the Android app. Upstream does not support use outside Signal."],
+    ["Pustaka", "Pustaka Rust untuk berbagai klien perpesanan.", "Aplikasi Java, Swift, dan Node.js mengakses implementasi Rust melalui antarmuka masing-masing.",
+      "Menguji integrasi Android", "Ikuti bagian Java/Android di README untuk membangun pustaka secara lokal. Cocokkan versi dependensi klien, lalu ikuti panduan pengujian build lokal di aplikasi Android. Pengembang proyek asal tidak menyediakan dukungan untuk penggunaan di luar Signal."]),
+];

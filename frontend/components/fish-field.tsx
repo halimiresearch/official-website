@@ -101,9 +101,11 @@ export function FishField() {
     let cy = 0;
 
     const onMove = (e: PointerEvent) => {
-      if (!rootRef.current || rootRef.current.getBoundingClientRect().bottom < 0) return;
-      tx = e.clientX / window.innerWidth - 0.5;
-      ty = e.clientY / window.innerHeight - 0.5;
+      const bounds = rootRef.current?.getBoundingClientRect();
+      if (!bounds || bounds.bottom < 0) return;
+      const inside = e.clientY >= bounds.top && e.clientY <= bounds.bottom;
+      tx = inside ? (e.clientX - bounds.left) / bounds.width - 0.5 : 0;
+      ty = inside ? (e.clientY - bounds.top) / bounds.height - 0.5 : 0;
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
@@ -112,11 +114,11 @@ export function FishField() {
       cy += (ty - cy) * 0.05;
       upperRef.current?.setAttribute(
         "transform",
-        `translate(${(cx * 30).toFixed(2)} ${(cy * 20).toFixed(2)})`,
+        `translate(${cx * 66} ${cy * 42}) rotate(${-cy * 14} 910 175)`,
       );
       lowerRef.current?.setAttribute(
         "transform",
-        `translate(${(cx * -22).toFixed(2)} ${(cy * -14).toFixed(2)})`,
+        `translate(${cx * -46} ${cy * -34}) rotate(${cy * 10} 1020 640)`,
       );
       raf =
         Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001
@@ -139,6 +141,11 @@ export function FishField() {
       className="pointer-events-none absolute inset-0 h-full w-full"
       preserveAspectRatio="xMidYMid slice"
     >
+      <g fill="none" stroke="currentColor" strokeOpacity=".08">
+        {Array.from({ length: 8 }, (_, i) => (
+          <path key={i} d={`M-50 ${590 + 18 * i} Q220 ${820 - 9 * i} 600 ${730 + 7 * i} T1250 ${590 + 16 * i}`} />
+        ))}
+      </g>
       <g className="fish-drift-slow">
         <LoneFish />
       </g>

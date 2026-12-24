@@ -3,6 +3,7 @@ import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
 import { FishField } from "@/components/fish-field";
+import { ProductsPage } from "./products-page";
 import { Reveal } from "@/components/reveal";
 import type { Dictionary } from "@/lib/dictionary";
 import { getNoteYear, type NoteMeta } from "@/lib/notes";
@@ -36,13 +37,13 @@ export function HomePage({
             style={{ animationDelay: "300ms" }}
           >
             <Link
-              href={localPath(dict.locale, site.home.primaryCta.href)}
+              prefetch={false} href={localPath(dict.locale, site.home.primaryCta.href)}
               className="inline-flex min-h-12 w-full items-center justify-center bg-ink px-7 text-sm font-semibold text-paper transition-colors hover:bg-accent sm:w-auto"
             >
               {dict.home.primaryCta}
             </Link>
             <Link
-              href={localPath(dict.locale, site.home.secondaryCta.href)}
+              prefetch={false} href={localPath(dict.locale, site.home.secondaryCta.href)}
               className="inline-flex min-h-12 w-full items-center justify-center border border-border px-7 text-sm font-semibold text-ink transition-colors hover:border-ink sm:w-auto"
             >
               {dict.home.secondaryCta}
@@ -86,71 +87,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Products */}
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
-          <Reveal>
-            <SectionHeading
-              index={dict.home.productsIndex}
-              title={dict.products.title}
-              intro={dict.products.intro}
-            />
-          </Reveal>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {dict.products.items.map((item, i) => (
-              <Reveal key={item.slug} delay={i * 120}>
-                <article className="h-full border border-border bg-paper p-8 transition-colors hover:border-ink sm:p-10">
-                  <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">
-                    {item.status}
-                  </p>
-                  <h3 className="mt-4 text-2xl font-bold tracking-tight text-ink">
-                    {item.name}
-                  </h3>
-                  <p className="mt-2 text-base font-semibold text-ink">
-                    {item.tagline}
-                  </p>
-                  <ul className="mt-7 space-y-5">
-                    {item.features.map((feature) => (
-                      <li key={feature.title} className="flex gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                        />
-                        <div>
-                          <p className="text-sm font-bold text-ink">
-                            {feature.title}
-                          </p>
-                          <p className="mt-1 text-sm leading-6 text-muted">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6">
-                    <Link
-                      href={localPath(dict.locale, `/products/${item.slug}`)}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
-                    >
-                      {dict.home.learnMore}
-                      <span aria-hidden="true">&#8599;</span>
-                    </Link>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-deep hover:decoration-accent-deep"
-                    >
-                      {item.urlLabel}
-                      <span aria-hidden="true">&#8599;</span>
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ProductsPage dict={dict} home />
 
       {/* Research Notes */}
       {latest.length > 0 ? (

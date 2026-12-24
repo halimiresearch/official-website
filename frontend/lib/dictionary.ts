@@ -117,8 +117,6 @@ const en = {
     scroll: "Scroll",
     aboutIndex: "About",
     aboutLink: "Corporate info",
-    productsIndex: "Products",
-    learnMore: "Learn more",
     notesIndex: "Research",
     notesTitle: "Research notes",
     notesIntro:
@@ -148,7 +146,6 @@ const en = {
     index: "Products",
     title: site.products.title,
     intro: site.products.intro,
-    learnMore: "Learn more",
     items: localizedProducts("en"),
   },
   careers: {
@@ -193,8 +190,6 @@ const en = {
     pipeline: "Read the event pipeline",
     roadmap: "Check the roadmap",
     followTitle: "Follow the work",
-    followBody:
-      "Technical details, architecture notes, and progress updates are published in the public repository.",
     readNote: "Read the research note",
     statusLabel: "Status",
     fieldLabel: "Field",
@@ -243,8 +238,6 @@ const id: Dictionary = {
     scroll: "Gulir",
     aboutIndex: "Tentang",
     aboutLink: "Info perusahaan",
-    productsIndex: "Produk",
-    learnMore: "Selengkapnya",
     notesIndex: "Riset",
     notesTitle: "Catatan riset",
     notesIntro:
@@ -299,10 +292,9 @@ const id: Dictionary = {
   },
   products: {
     index: "Produk",
-    title: "Teknologi yang bisa diandalkan dunia",
+    title: "Pemantauan keamanan dan perpesanan",
     intro:
-      "Setiap produk berawal dari pertanyaan riset dan hanya dirilis ketika terbukti bertahan dalam praktik. Tidak ada maket di sini.",
-    learnMore: "Selengkapnya",
+      "Ikuti pengembangan HalimiSOC dan riset kami tentang tiga komponen AteneChat.",
     items: localizedProducts("id"),
   },
   careers: {
@@ -366,21 +358,25 @@ const id: Dictionary = {
   },
   focus: [
     {
+      slug: "software-engineering",
       title: "Rekayasa Perangkat Lunak",
       description:
         "Aplikasi, developer tools, dan sistem perangkat lunak yang dibangun dengan perhatian pada kemudahan perawatan.",
     },
     {
+      slug: "artificial-intelligence",
       title: "Kecerdasan Buatan",
       description:
         "Sistem AI, agent, dan automasi yang diterapkan secara hati-hati dan dievaluasi sebelum dipercaya.",
     },
     {
+      slug: "cybersecurity",
       title: "Keamanan Siber",
       description:
         "Keamanan aplikasi, praktik secure-by-design, dan sistem yang tetap bertahan saat gagal.",
     },
     {
+      slug: "digital-infrastructure",
       title: "Infrastruktur Digital",
       description:
         "Dasar cloud, Linux, deployment, dan networking yang membuat layanan tetap berjalan.",
@@ -397,8 +393,6 @@ const id: Dictionary = {
     pipeline: "Baca alur pemrosesan log",
     roadmap: "Lihat rencana pengembangan",
     followTitle: "Ikuti perkembangannya",
-    followBody:
-      "Detail teknis, catatan arsitektur, dan pembaruan progres diterbitkan di repositori publik.",
     readNote: "Baca catatan risetnya",
     statusLabel: "Status",
     fieldLabel: "Bidang",

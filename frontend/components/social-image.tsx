@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 
-export function socialImage(title: string) {
+export function socialImage(title: string, subtitle?: string) {
   return new ImageResponse(
     (
       <div
@@ -68,6 +68,7 @@ export function socialImage(title: string) {
         >
           {title}
         </div>
+        {subtitle && <div style={{ marginTop: 22, fontSize: 34, color: "#505050", maxWidth: 990 }}>{subtitle}</div>}
         <div
           style={{
             marginTop: 40,

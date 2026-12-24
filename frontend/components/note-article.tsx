@@ -6,9 +6,11 @@ import { headingId } from "@/lib/heading";
 import { localPath } from "@/lib/i18n";
 import { formatNoteDate, getAllNotes, type NoteMeta } from "@/lib/notes";
 import { CopyButton } from "./copy-button";
-import { JsonLd } from "./json-ld";
+import { Breadcrumbs, JsonLd } from "./json-ld";
 import { ScrollProgress } from "./scroll-progress";
 import { Tide } from "./tide";
+import { ShareArticle } from "./share-article";
+import { ReadingTools } from "./reading";
 
 export function NoteArticle({ note, dict, children }: {
   note: NoteMeta;
@@ -20,8 +22,7 @@ export function NoteArticle({ note, dict, children }: {
   const url = SITE_URL + localPath(locale, `/notes/${note.slug}`);
   const author = { "@type": "Organization", name: site.brand.name, url: SITE_URL };
   const related = getAllNotes(locale)
-    .filter(other => other.slug !== note.slug)
-    .sort((a, b) => Number(b.tags.some(t => note.tags.includes(t))) - Number(a.tags.some(t => note.tags.includes(t))))
+    .filter(other => other.slug !== note.slug && other.tags.some(t => note.tags.includes(t)))
     .slice(0, 2);
   const citation = `@misc{halimi-${locale}-${note.slug},
   author = {{Halimi Research}},
@@ -31,14 +32,18 @@ export function NoteArticle({ note, dict, children }: {
 }`;
 
   return (
+    <>
+    <div className="article-crumbs print:hidden">
+      <Breadcrumbs locale={locale} parent="/notes" label={dict.notes.title} title={note.title} path={"/notes/" + note.slug} />
+    </div>
     <article className="publication mx-auto w-full max-w-6xl px-5 py-16 sm:px-10 lg:py-24">
       <ScrollProgress />
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Article",
-        headline: note.title, description: note.description, datePublished: note.date,
+        headline: note.title, description: note.description, datePublished: note.date, image: url + "/cover",
         inLanguage: locale, author, publisher: author, mainEntityOfPage: url,
       }} />
-      <div className="flex items-center justify-between gap-6 border-b border-border pb-9">
+      <div className="relative flex items-center justify-between gap-6 border-b border-border pb-9">
         <div>
           <p className="text-sm font-bold text-accent">
             {note.kind === "report" ? (id ? "Laporan pengujian" : "Test report") : dict.notes.eyebrow}
@@ -52,6 +57,7 @@ export function NoteArticle({ note, dict, children }: {
         </div>
         <Tide name={note.slug} />
       </div>
+      <ReadingTools key={note.slug} locale={locale} slug={note.slug} />
       <div className="grid gap-10 pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
         <aside className="self-start lg:sticky lg:top-10 print:hidden">
           {note.headings.length > 0 && (
@@ -70,18 +76,20 @@ export function NoteArticle({ note, dict, children }: {
         </aside>
         <div className="min-w-0 max-w-[68ch]">
           <div id="article-body" className="text-lg [&>:first-child]:mt-0">{children}</div>
+          <ShareArticle id={id} title={note.title} url={url} />
           <details className="mt-10 border-y border-border py-5 print:hidden">
             <summary className="font-semibold hover:text-accent">{id ? "Kutip tulisan ini" : "Cite this article"} (BibTeX)</summary>
             <pre className="my-4 whitespace-pre-wrap wrap-anywhere bg-surface p-4 text-sm">{citation}</pre>
             <CopyButton text={citation} label={id ? "Salin BibTeX" : "Copy BibTeX"} id={id} />
           </details>
           <div className="mt-10 print:hidden">
-            <h2 className="font-bold">{id ? "Bacaan berikutnya" : "Further reading"}</h2>
+            {related.length > 0 && <h2 className="font-bold">{id ? "Topik terkait" : "Related topics"}</h2>}
             {related.map(n => <Link className="block py-3 font-semibold text-muted hover:text-accent" key={n.slug} href={localPath(locale, `/notes/${n.slug}`)}>{n.title}</Link>)}
             <Link className="mt-5 inline-block font-semibold underline underline-offset-4 hover:text-accent" href={localPath(locale, "/notes")}>{dict.notes.backToAll}</Link>
           </div>
         </div>
       </div>
     </article>
+    </>
   );
 }

@@ -12,7 +12,7 @@ export function SectionHeading({
   intro?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6">
+    <div className="relative flex items-center justify-between gap-6">
       <div className="max-w-2xl">
       <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">
         {index}

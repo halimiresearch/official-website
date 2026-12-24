@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { getDictionary } from "./dictionary";
 import { getNote } from "./notes";
+import { research } from "@/content/research";
 
 function keys(value: unknown, prefix = ""): string[] {
   if (Array.isArray(value)) {
@@ -16,6 +17,16 @@ function keys(value: unknown, prefix = ""): string[] {
 }
 
 describe("dictionaries", () => {
+  test("research pages link each focus area to a translated note and product", () => {
+    for (const lang of ["en", "id"] as const) {
+      const dict = getDictionary(lang);
+      expect(dict.focus.map(f => f.slug)).toEqual(research.map(r => r.slug));
+      for (const topic of research) {
+        expect(getNote(topic.note, lang)).not.toBeNull();
+        expect(dict.products.items.some(p => p.slug === topic.product)).toBe(true);
+      }
+    }
+  });
   test("en and id share the same shape", () => {
     const enKeys = keys(getDictionary("en")).sort();
     const idKeys = keys(getDictionary("id")).sort();

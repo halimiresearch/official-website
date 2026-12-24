@@ -2,6 +2,8 @@ import { SectionHeading } from "@/components/section-heading";
 import { Reveal } from "@/components/reveal";
 import type { Dictionary } from "@/lib/dictionary";
 import { halimiSOC } from "@/content/products";
+import Link from "next/link";
+import { localPath } from "@/lib/i18n";
 
 export function AboutPage({ dict }: { dict: Dictionary }) {
 
@@ -16,6 +18,9 @@ export function AboutPage({ dict }: { dict: Dictionary }) {
             <div className="mt-10 grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
               <p className="max-w-2xl text-lg leading-8 text-muted">
                 {dict.about.body}
+                <Link href={localPath(dict.locale, "/press")} className="mt-5 block w-fit text-sm font-bold underline underline-offset-4 hover:text-accent">
+                  {dict.locale === "id" ? "Profil perusahaan dan materi pers" : "Company profile and press materials"}
+                </Link>
               </p>
               <blockquote className="border-l-2 border-accent pl-6 text-lg leading-8 font-medium text-ink">
                 {dict.about.mission}
@@ -97,7 +102,9 @@ export function AboutPage({ dict }: { dict: Dictionary }) {
                   <p className="text-xs font-bold tracking-[0.2em] text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </p>
-                  <h3 className="mt-4 text-lg font-bold text-ink">{item.title}</h3>
+                  <h3 className="mt-4 text-lg font-bold text-ink">
+                    <Link className="underline underline-offset-4 hover:text-accent" href={localPath(dict.locale, "/research/" + item.slug)}>{item.title}</Link>
+                  </h3>
                   <p className="mt-3 text-sm leading-6 text-muted">
                     {item.description}
                   </p>

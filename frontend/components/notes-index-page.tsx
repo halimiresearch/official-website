@@ -1,4 +1,5 @@
 import { NotesFilter } from "./notes-filter";
+import { ReadingLibrary } from "./reading";
 import { localPath } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
@@ -27,13 +28,15 @@ export function NotesIndexPage({
             title={copy.title}
             intro={copy.intro}
           />
-          <div className="mt-4 flex gap-6 text-sm font-semibold underline-offset-4">
+          <div className="mt-4 flex flex-wrap gap-x-6 text-sm font-semibold underline-offset-4">
+            <a className="py-2 underline hover:text-accent" href={localPath(locale, "/rss.xml")}>RSS</a>
             <Link className="py-2 underline hover:text-accent" href={localPath(locale, "/about#focus")}>{dict.about.focusIndex}</Link>
             <Link className="py-2 underline hover:text-accent" href={localPath(locale, "/open-source")}>{locale === "id" ? "Sumber terbuka" : "Open source"}</Link>
           </div>
         </Reveal>
         {notes.length > 0 ? (
           <Reveal delay={120}>
+            <ReadingLibrary locale={locale} notes={notes.map(({ slug, title }) => ({ slug, title }))} />
             <NotesFilter id={locale === "id"} entries={notes.map(({ slug, title, description, date, tags, kind }) => ({ slug, title, description, date, tags, kind }))}>
               {notes.map((note) => (
                 <li key={note.slug}>

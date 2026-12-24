@@ -117,30 +117,34 @@ export const site = {
   },
   focus: [
     {
+      slug: "software-engineering",
       title: "Software Engineering",
       description:
         "Applications, developer tools, and software systems, built with attention to maintainability.",
     },
     {
+      slug: "artificial-intelligence",
       title: "Artificial Intelligence",
       description:
         "AI systems, agents, and automation, applied carefully and evaluated before they are trusted.",
     },
     {
+      slug: "cybersecurity",
       title: "Cybersecurity",
       description:
         "Application security, secure-by-design practice, and systems that withstand failure.",
     },
     {
+      slug: "digital-infrastructure",
       title: "Digital Infrastructure",
       description:
         "Cloud, Linux, deployment, and networking fundamentals that keep services running.",
     },
   ],
   products: {
-    title: "Technology the world can rely on",
+    title: "Security monitoring and messaging",
     intro:
-      "Every product starts as a research question and ships only when it holds up in practice. Nothing here is a mockup.",
+      "Follow the development of HalimiSOC and our research on the three components of AteneChat.",
     items: products,
   },
   careers: {
